@@ -1,0 +1,2361 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070a20">
+  <title>Gemini UHD Images</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans Thai"', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            cosmic: '#06081c',
+            midnight: '#0c1130',
+            gemBlue: '#3b82f6',
+            gemCyan: '#22d3ee',
+            gemViolet: '#8b5cf6',
+            gemPink: '#ec4899',
+            gemGold: '#fbbf24',
+            gemMint: '#34d399'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter & Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Custom Gemini Aurora Theme Styles -->
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    html, body {
+      font-family: 'Inter', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(ellipse 90% 60% at 15% -5%, rgba(236, 72, 153, 0.22), transparent 58%),
+        radial-gradient(ellipse 80% 55% at 88% 8%, rgba(56, 189, 248, 0.24), transparent 55%),
+        radial-gradient(ellipse 70% 50% at 50% 100%, rgba(139, 92, 246, 0.22), transparent 60%),
+        linear-gradient(165deg, #070a20 0%, #0a0e29 45%, #06081a 100%);
+      background-attachment: fixed;
+      color: #f1f5f9;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Frosted glass card matching the rainbow-rimmed Gemini icon frames */
+    .gem-glass {
+      background: linear-gradient(160deg, rgba(20, 26, 62, 0.72) 0%, rgba(10, 14, 38, 0.80) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow:
+        0 20px 55px -20px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        inset 0 0 24px rgba(139, 92, 246, 0.06);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+
+    /* Subtle prismatic top hairline border on main studio card */
+    .gem-prism-top {
+      position: relative;
+    }
+    .gem-prism-top::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, #fbbf24, #f472b6, #a855f7, #3b82f6, #22d3ee, #34d399, #fbbf24);
+      background-size: 200% 100%;
+      animation: auroraShift 8s linear infinite;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    /* Rainbow Gemini Enhance CTA button */
+    .gem-cta {
+      position: relative;
+      background: linear-gradient(110deg, #2563eb 0%, #6366f1 32%, #a855f7 62%, #ec4899 88%, #f59e0b 115%);
+      background-size: 180% 100%;
+      background-position: 0% 50%;
+      box-shadow:
+        0 10px 30px -8px rgba(99, 102, 241, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.22) inset;
+      transition: background-position 0.45s ease, transform 0.18s ease, box-shadow 0.28s ease;
+    }
+    .gem-cta:hover:not(:disabled) {
+      background-position: 65% 50%;
+      box-shadow:
+        0 14px 36px -8px rgba(236, 72, 153, 0.52),
+        0 0 0 1px rgba(255, 255, 255, 0.32) inset;
+      transform: translateY(-1px);
+    }
+    .gem-cta:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+    .gem-cta:disabled {
+      background: rgba(30, 38, 72, 0.85);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.10) inset;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    /* Locked completed button state */
+    .gem-cta-done:disabled {
+      background: linear-gradient(110deg, rgba(16, 185, 129, 0.16), rgba(34, 211, 238, 0.14));
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.42) inset;
+      color: #a7f3d0;
+    }
+
+    /* Checkerboard for transparent PNG/WebP images */
+    .checker-bg {
+      background-color: #090d22;
+      background-image:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.045) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.045) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.045) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.045) 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    }
+
+    /* Keyframe animations */
+    @keyframes auroraShift {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    @keyframes orbFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.45; }
+      50% { transform: translate3d(16px, -18px, 0) scale(1.08); opacity: 0.68; }
+    }
+    .aurora-orb {
+      animation: orbFloat 11s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+    @keyframes scanSweep {
+      0% { transform: translateY(-100%); opacity: 0; }
+      18% { opacity: 0.95; }
+      82% { opacity: 0.95; }
+      100% { transform: translateY(450%); opacity: 0; }
+    }
+    .scan-line {
+      animation: scanSweep 2.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    .star-twinkle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+    @keyframes progressFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    .gem-progress-fill {
+      background: linear-gradient(90deg, #fbbf24, #f472b6, #8b5cf6, #38bdf8, #34d399, #fbbf24);
+      background-size: 200% 100%;
+      animation: progressFlow 2.6s linear infinite;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-slide {
+      animation: fadeSlide 0.3s ease-out forwards;
+    }
+
+    /* Smooth thin scrollbars for 2x/4x inspection viewport */
+    .stage-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+    .stage-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.04); border-radius: 99px; }
+    .stage-scroll::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.45); border-radius: 99px; }
+  </style>
+</head>
+<body class="min-h-screen w-full relative selection:bg-pink-500/35 selection:text-white">
+
+  <!-- Cosmic Aurora Backdrop with Twinkling Sparkles -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="aurora-orb absolute -top-28 -left-24 w-[24rem] h-[24rem] sm:w-[36rem] sm:h-[36rem] rounded-full bg-pink-500/20 blur-[120px]"></div>
+    <div class="aurora-orb absolute top-16 -right-28 w-[24rem] h-[24rem] sm:w-[38rem] sm:h-[38rem] rounded-full bg-sky-500/20 blur-[130px]" style="animation-delay: -3.5s;"></div>
+    <div class="aurora-orb absolute -bottom-32 left-1/4 w-[22rem] h-[22rem] sm:w-[34rem] sm:h-[34rem] rounded-full bg-violet-600/20 blur-[125px]" style="animation-delay: -7s;"></div>
+    <div class="aurora-orb absolute bottom-20 right-1/4 w-[14rem] h-[14rem] sm:w-[20rem] sm:h-[20rem] rounded-full bg-amber-400/12 blur-[100px]" style="animation-delay: -5s;"></div>
+  </div>
+
+  <!-- Main Responsive Container -->
+  <div class="w-full max-w-4xl mx-auto px-3 sm:px-6 py-3 sm:py-6 flex flex-col gap-3.5 sm:gap-5">
+
+    <!-- Header Bar -->
+    <header class="gem-glass w-full rounded-2xl px-3.5 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Inline SVG Logo Recreating the Frosted Aurora Frames + 4-Color Gemini Star -->
+        <div class="shrink-0 w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden shadow-lg shadow-indigo-950/60 ring-1 ring-white/20">
+          <svg viewBox="0 0 96 96" class="w-full h-full" aria-hidden="true">
+            <defs>
+              <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#141942"/>
+                <stop offset="55%" stop-color="#0b0f2c"/>
+                <stop offset="100%" stop-color="#101845"/>
+              </linearGradient>
+              <linearGradient id="auroraSky" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#312e81"/>
+                <stop offset="35%" stop-color="#a855f7"/>
+                <stop offset="65%" stop-color="#ec4899"/>
+                <stop offset="100%" stop-color="#22d3ee"/>
+              </linearGradient>
+              <linearGradient id="duneGrad" x1="0" y1="0" x2="1" y2="0.8">
+                <stop offset="0%" stop-color="#60a5fa"/>
+                <stop offset="38%" stop-color="#22d3ee"/>
+                <stop offset="68%" stop-color="#34d399"/>
+                <stop offset="100%" stop-color="#fb923c"/>
+              </linearGradient>
+              <linearGradient id="duneHi" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#e0f2fe"/>
+                <stop offset="50%" stop-color="#67e8f9"/>
+                <stop offset="100%" stop-color="#fde047"/>
+              </linearGradient>
+              <linearGradient id="frameRim" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f8fafc"/>
+                <stop offset="35%" stop-color="#f5d0fe"/>
+                <stop offset="70%" stop-color="#bae6fd"/>
+                <stop offset="100%" stop-color="#fef08a"/>
+              </linearGradient>
+              <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75"/>
+                <stop offset="45%" stop-color="#f472b6" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="gemStar" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f43f5e"/>
+                <stop offset="32%" stop-color="#facc15"/>
+                <stop offset="68%" stop-color="#34d399"/>
+                <stop offset="100%" stop-color="#3b82f6"/>
+              </linearGradient>
+            </defs>
+            <rect width="96" height="96" fill="url(#bgGrad)"/>
+            <!-- Back tilted frosted photo frame -->
+            <g transform="rotate(9 52 46)">
+              <rect x="26" y="14" width="54" height="54" rx="10" fill="url(#auroraSky)" opacity="0.55" stroke="url(#frameRim)" stroke-width="3.2"/>
+              <path d="M29 56 Q46 38 62 50 T78 44 V65 H29 Z" fill="#38bdf8" opacity="0.35"/>
+            </g>
+            <!-- Front frosted photo frame -->
+            <rect x="13" y="24" width="58" height="58" rx="11" fill="url(#auroraSky)"/>
+            <clipPath id="frontClip"><rect x="15.5" y="26.5" width="53" height="53" rx="8.5"/></clipPath>
+            <g clip-path="url(#frontClip)">
+              <!-- Soft nebula rays -->
+              <ellipse cx="32" cy="40" rx="22" ry="13" fill="#f472b6" opacity="0.55"/>
+              <ellipse cx="56" cy="44" rx="18" ry="14" fill="#38bdf8" opacity="0.5"/>
+              <!-- Dunes -->
+              <path d="M12 72 Q26 44 37 56 Q49 69 72 60 V83 H12 Z" fill="url(#duneGrad)"/>
+              <path d="M28 79 Q43 49 54 61 Q63 70 72 72 V83 H28 Z" fill="url(#duneHi)" opacity="0.55"/>
+              <path d="M14 66 Q24 50 32 54 Q26 60 22 76 H14 Z" fill="#c084fc" opacity="0.55"/>
+              <!-- Rainbow Gemini 4-point star glow -->
+              <circle cx="53" cy="42" r="17" fill="url(#starGlow)"/>
+              <path d="M53 29 C54 37 58 41 66 42 C58 43 54 47 53 55 C52 47 48 43 40 42 C48 41 52 37 53 29 Z" fill="url(#gemStar)" stroke="#ffffff" stroke-opacity="0.7" stroke-width="0.9"/>
+            </g>
+            <rect x="13" y="24" width="58" height="58" rx="11" fill="none" stroke="url(#frameRim)" stroke-width="3.6"/>
+            <!-- Mini floating sparkles -->
+            <path class="star-twinkle" d="M18 14 L19.4 17.6 L23 19 L19.4 20.4 L18 24 L16.6 20.4 L13 19 L16.6 17.6 Z" fill="#e9d5ff"/>
+            <path class="star-twinkle" style="animation-delay:-1.4s" d="M81 68 L82.2 71.2 L85.5 72.5 L82.2 73.8 L81 77 L79.8 73.8 L76.5 72.5 L79.8 71.2 Z" fill="#67e8f9"/>
+            <path class="star-twinkle" style="animation-delay:-0.7s" d="M40 31 L41 33.4 L43.4 34.4 L41 35.4 L40 37.8 L39 35.4 L36.6 34.4 L39 33.4 Z" fill="#fde047"/>
+          </svg>
+        </div>
+
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-sky-200 to-fuchsia-200 bg-clip-text text-transparent leading-tight truncate">
+            Gemini UHD Images
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-300/80 leading-snug truncate">
+            Real-ESRGAN AI • รันฟรีบนเครื่อง ภาพไม่ออกจากอุปกรณ์
+          </p>
+        </div>
+      </div>
+
+      <!-- Compact Live Engine Badge -->
+      <div id="enginePill" class="shrink-0 inline-flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1.5 text-[10px] sm:text-xs font-semibold bg-white/[0.06] border border-white/15 text-slate-200 whitespace-nowrap">
+        <span id="engineDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+        <span id="engineLabel">กำลังตรวจจับ...</span>
+      </div>
+    </header>
+
+    <!-- Notification / Environment Warning Banner (Never uses alert/confirm) -->
+    <div id="noticeBanner" class="hidden w-full rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 border backdrop-blur-xl flex items-start gap-2.5 text-xs sm:text-sm fade-slide" role="status" aria-live="polite">
+      <span id="noticeIcon" class="shrink-0 mt-0.5"></span>
+      <div id="noticeText" class="flex-1 leading-relaxed"></div>
+      <button id="noticeCloseBtn" type="button" class="shrink-0 p-1 rounded-lg hover:bg-white/10 transition" aria-label="ปิดการแจ้งเตือน">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Main Studio Card -->
+    <main class="gem-glass gem-prism-top w-full rounded-3xl overflow-hidden">
+
+      <!-- Hidden File Input (Shared by upload & change image) -->
+      <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/*" class="sr-only">
+
+      <!-- Preview / Upload Stage -->
+      <div id="dropZone" class="relative w-full p-2.5 sm:p-4 transition-colors">
+
+        <!-- Drag & Drop Overlay -->
+        <div id="dragOverlay" class="hidden pointer-events-none absolute inset-2.5 z-40 rounded-2xl border-2 border-dashed border-cyan-300 bg-cyan-500/15 backdrop-blur-sm flex items-center justify-center">
+          <div class="px-5 py-3 rounded-2xl bg-cosmic/95 border border-cyan-300/50 text-cyan-100 font-semibold text-sm shadow-2xl">
+            วางรูปภาพเพื่อเปลี่ยนและรีเซ็ตปุ่มปรับภาพ
+          </div>
+        </div>
+
+        <!-- Empty State (Shown before any image is loaded) -->
+        <div
+          id="emptyState"
+          class="w-full min-h-[250px] sm:min-h-[340px] rounded-2xl border-2 border-dashed border-white/15 hover:border-cyan-300/55 bg-gradient-to-b from-indigo-950/35 to-cosmic/45 hover:from-indigo-900/35 transition-all duration-300 flex flex-col items-center justify-center text-center px-5 py-8 cursor-pointer group"
+        >
+          <!-- Animated Icon Pill -->
+          <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-blue-500/20 via-purple-500/25 to-pink-500/20 border border-white/20 flex items-center justify-center mb-4 shadow-inner group-hover:scale-105 transition-transform duration-300">
+            <svg class="w-8 h-8 sm:w-9 sm:h-9 text-cyan-200 group-hover:text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+            </svg>
+            <span class="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-lg bg-gradient-to-br from-amber-300 via-pink-400 to-sky-400 flex items-center justify-center shadow-lg">
+              <svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z"/>
+              </svg>
+            </span>
+          </div>
+
+          <h2 class="text-base sm:text-xl font-bold text-white mb-1.5">
+            แตะเพื่อเลือกรูป หรือลากไฟล์มาวาง
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300/80 max-w-md leading-relaxed mb-4">
+            รองรับ <span class="text-white font-medium">JPG, PNG, WebP</span> ขยายรายละเอียดด้วย AI <span class="text-cyan-300 font-semibold">Real-ESRGAN</span> คมระดับ UHD บนอุปกรณ์ของคุณ
+          </p>
+
+          <button
+            id="loadSampleLink"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-sky-200 bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 hover:border-cyan-300/45 transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+            </svg>
+            ทดลองด้วยภาพตัวอย่างในตัว
+          </button>
+        </div>
+
+        <!-- Loaded Image Viewer -->
+        <div id="viewerWrapper" class="hidden w-full flex flex-col gap-2">
+
+          <!-- Compact Single-Row Resolution Badges & Compare Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
+            <div class="flex items-center flex-wrap gap-1.5 text-[11px] sm:text-xs">
+              <span id="viewerResBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/12 text-slate-200 font-medium tabular-nums">
+                — × —
+              </span>
+              <span class="text-slate-500 font-bold">→</span>
+              <span id="viewerTargetBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gradient-to-r from-cyan-500/15 via-violet-500/15 to-pink-500/15 border border-cyan-300/30 text-cyan-100 font-semibold tabular-nums">
+                4× UHD
+              </span>
+            </div>
+
+            <!-- Post-enhance view mode & zoom pills -->
+            <div id="compareToolbar" class="hidden flex items-center gap-1.5 flex-wrap">
+              <div class="inline-flex items-center rounded-full bg-white/[0.06] border border-white/12 p-0.5 text-[10px] sm:text-[11px]">
+                <button type="button" data-cmode="split" class="cmode-btn px-2.5 py-1 rounded-full bg-white/15 text-white font-semibold transition">สไลด์</button>
+                <button type="button" data-cmode="hold" class="cmode-btn px-2.5 py-1 rounded-full text-slate-400 hover:text-white font-medium transition">กดค้างเทียบ</button>
+              </div>
+              <div id="zoomControls" class="inline-flex items-center rounded-full bg-white/[0.06] border border-white/12 p-0.5 text-[10px] sm:text-[11px]">
+                <button type="button" data-zoom="1" class="zoom-btn px-2 py-1 rounded-full bg-white/15 text-white font-semibold transition">1×</button>
+                <button type="button" data-zoom="2" class="zoom-btn px-2 py-1 rounded-full text-slate-400 hover:text-white font-medium transition">2×</button>
+                <button type="button" data-zoom="4" class="zoom-btn px-2 py-1 rounded-full text-slate-400 hover:text-white font-medium transition">4×</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Responsive Scrollable Inspection Stage (Tightened height on mobile so CTA fits cleanly!) -->
+          <div id="stageScroll" class="stage-scroll relative w-full max-h-[46vh] sm:max-h-[56vh] overflow-auto rounded-2xl checker-bg border border-white/12 flex items-center justify-center p-0">
+
+            <div id="compareStage" class="relative w-full select-none overflow-hidden mx-auto" style="min-height: 190px;">
+
+              <!-- UHD Output Layer -->
+              <canvas id="afterCanvas" class="hidden absolute inset-0 w-full h-full block pointer-events-none"></canvas>
+
+              <!-- Original Layer (clipped in split mode, toggled in hold mode) -->
+              <canvas id="beforeCanvas" class="absolute inset-0 w-full h-full block pointer-events-none"></canvas>
+
+              <!-- Floating Labels -->
+              <div id="beforeTag" class="hidden pointer-events-none absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold bg-black/65 backdrop-blur-md border border-white/15 text-slate-100 shadow-lg">
+                ต้นฉบับ
+              </div>
+              <div id="afterTag" class="hidden pointer-events-none absolute top-2.5 right-2.5 z-20 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold bg-gradient-to-r from-blue-600/85 via-violet-600/85 to-pink-500/85 backdrop-blur-md border border-white/25 text-white shadow-lg">
+                ปรับแล้ว UHD
+              </div>
+
+              <!-- Split Comparison Divider & Handle -->
+              <div
+                id="splitDivider"
+                class="hidden absolute inset-y-0 z-30 w-0.5 bg-white shadow-[0_0_18px_rgba(34,211,238,0.9)] pointer-events-none"
+                style="left: 50%; transform: translateX(-50%);"
+              >
+                <div
+                  id="splitHandle"
+                  role="slider"
+                  tabindex="0"
+                  aria-label="เลื่อนเทียบก่อนและหลังปรับภาพ"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="50"
+                  class="pointer-events-auto absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white text-slate-900 shadow-[0_4px_24px_rgba(0,0,0,0.65)] ring-4 ring-violet-400/45 flex items-center justify-center cursor-ew-resize touch-none hover:scale-105 active:scale-95 transition-transform focus:outline-none"
+                >
+                  <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18l-6-6 6-6"/>
+                    <path d="M15 6l6 6-6 6"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Unified Pointer Hit Area (prevents duplicate touch+pointer events) -->
+              <div id="compareHitArea" class="hidden absolute inset-0 z-20 cursor-ew-resize touch-none"></div>
+
+              <!-- Processing Overlay with Live Telemetry, Elapsed Timer, & Cancel Button -->
+              <div id="processingOverlay" class="hidden absolute inset-0 z-40 bg-cosmic/75 backdrop-blur-md flex flex-col items-center justify-center p-4 text-center overflow-hidden">
+                <div class="scan-line pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-transparent via-violet-400/20 to-cyan-300/65 border-b border-cyan-300/90"></div>
+
+                <div class="relative z-10 w-full max-w-sm rounded-2xl bg-[#0b102d]/92 border border-white/15 p-4 sm:p-5 shadow-2xl shadow-black/70">
+                  <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <svg class="w-4 h-4 sm:w-5 sm:h-5 text-cyan-300 animate-spin shrink-0" viewBox="0 0 24 24" fill="none">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                        <path class="opacity-95" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                      </svg>
+                      <span id="progressTitle" class="text-xs sm:text-sm font-bold text-white truncate">กำลังเตรียมระบบ AI...</span>
+                    </div>
+                    <span id="progressElapsed" class="shrink-0 text-[11px] font-mono text-slate-400 tabular-nums">0s</span>
+                  </div>
+
+                  <!-- Rainbow Progress Bar -->
+                  <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden mb-2">
+                    <div id="progressBar" class="h-full rounded-full gem-progress-fill transition-all duration-200 ease-out" style="width: 3%;"></div>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-300 mb-3">
+                    <span id="progressDetail" class="truncate text-left">เริ่มต้น...</span>
+                    <span id="progressPercent" class="font-bold text-cyan-200 tabular-nums shrink-0">0%</span>
+                  </div>
+
+                  <!-- Action row inside overlay: Cancel + Slow WebGPU quick fallback -->
+                  <div class="flex items-center justify-center gap-2 flex-wrap">
+                    <button
+                      type="button"
+                      id="cancelJobBtn"
+                      class="px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold text-rose-200 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 transition active:scale-95"
+                    >
+                      ยกเลิกการทำงาน
+                    </button>
+                    <button
+                      type="button"
+                      id="switchWasmNowBtn"
+                      class="hidden px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 transition active:scale-95"
+                    >
+                      สลับใช้ WASM CPU แทน
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Short contextual hint after completion -->
+          <p id="compareHint" class="hidden text-center text-[11px] sm:text-xs text-slate-400">
+            ลากเส้นตรงกลางซ้าย–ขวาเพื่อเปรียบเทียบ • หรือสลับเป็น <span class="text-slate-200">กดค้างเทียบ</span> เพื่อแตะสลับดูภาพเดิม
+          </p>
+        </div>
+      </div>
+
+      <!-- Studio Control Deck -->
+      <div class="w-full border-t border-white/10 bg-[#070a22]/70 px-3.5 sm:px-5 py-3.5 sm:py-4 flex flex-col gap-3">
+
+        <!-- Compact Option Grid: Model + Scale -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3">
+
+          <!-- Model Mode Selector (7 cols) -->
+          <div class="sm:col-span-7 flex flex-col gap-1.5">
+            <span class="text-[11px] font-medium text-slate-400 px-0.5 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+              </svg>
+              โหมดโมเดล Real-ESRGAN
+            </span>
+            <div class="inline-flex w-full rounded-xl bg-white/[0.04] border border-white/10 p-1 gap-1" role="radiogroup" aria-label="เลือกโหมดโมเดล">
+              <button type="button" id="modelGeneralBtn" data-model="general" class="model-opt flex-1 px-2.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold min-h-[38px] transition">
+                ภาพถ่ายทั่วไป
+              </button>
+              <button type="button" id="modelAnimeBtn" data-model="anime" class="model-opt flex-1 px-2.5 py-2 rounded-lg text-[11px] sm:text-xs font-medium min-h-[38px] transition">
+                อนิเมะ / ลายเส้น
+              </button>
+            </div>
+          </div>
+
+          <!-- Output Scale Selector (5 cols) -->
+          <div class="sm:col-span-5 flex flex-col gap-1.5">
+            <span class="text-[11px] font-medium text-slate-400 px-0.5 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+              </svg>
+              ระดับการขยาย
+            </span>
+            <div class="inline-flex w-full rounded-xl bg-white/[0.04] border border-white/10 p-1 gap-1" role="radiogroup" aria-label="เลือกระดับการขยาย">
+              <button type="button" id="scale2xBtn" data-scale="2" class="scale-opt flex-1 px-2 py-2 rounded-lg text-[11px] sm:text-xs font-medium min-h-[38px] transition">
+                2× (ไฟล์เบา)
+              </button>
+              <button type="button" id="scale4xBtn" data-scale="4" class="scale-opt flex-1 px-2 py-2 rounded-lg text-[11px] sm:text-xs font-semibold min-h-[38px] transition">
+                4× UHD
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible Engine Preference (Auto WebGPU→WASM vs Force WASM) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 bg-white/[0.025] border border-white/[0.07] rounded-xl px-3 py-2">
+          <div class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            <span>โหมดเอนจิน:</span>
+          </div>
+          <div class="inline-flex items-center gap-1">
+            <button type="button" id="engAutoBtn" data-eng="auto" class="eng-opt px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/12 text-white border border-white/20 transition">
+              อัตโนมัติ (WebGPU)
+            </button>
+            <button type="button" id="engWasmBtn" data-eng="wasm" class="eng-opt px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-400 hover:text-white border border-transparent transition">
+              บังคับ WASM CPU
+            </button>
+          </div>
+        </div>
+
+        <!-- PRIMARY ACTION ROW: Single "ปรับภาพ UHD" Button + Change Image -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+
+          <!-- THE ONE & ONLY ENHANCE BUTTON (Strictly disabled once done until image changes) -->
+          <button
+            type="button"
+            id="enhanceBtn"
+            disabled
+            class="gem-cta flex-1 min-h-[52px] px-5 py-3 rounded-2xl font-bold text-sm sm:text-base tracking-wide text-white flex items-center justify-center gap-2"
+          >
+            <span id="enhanceBtnIcon" class="shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 1.5C12.4 6.8 17.2 11.6 22.5 12C17.2 12.4 12.4 17.2 12 22.5C11.6 17.2 6.8 12.4 1.5 12C6.8 11.6 11.6 6.8 12 1.5Z"/>
+              </svg>
+            </span>
+            <span id="enhanceBtnLabel">ปรับภาพ UHD</span>
+          </button>
+
+          <!-- Change Image Button (Resets Enhance Button) -->
+          <button
+            type="button"
+            id="changeImageBtn"
+            class="sm:shrink-0 min-h-[50px] px-4 sm:px-5 rounded-2xl font-semibold text-xs sm:text-sm text-slate-100 bg-white/[0.07] hover:bg-white/[0.13] border border-white/15 flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            <span>เปลี่ยนรูป</span>
+          </button>
+        </div>
+
+        <!-- Export Bar (Revealed only once enhancement is finished) -->
+        <div id="exportBar" class="hidden flex flex-wrap items-center justify-between gap-2.5 rounded-2xl bg-emerald-500/[0.08] border border-emerald-400/25 px-3.5 py-2.5 fade-slide">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] font-semibold text-emerald-200">รูปแบบบันทึก:</span>
+            <select id="formatSelect" aria-label="เลือกรูปแบบไฟล์ดาวน์โหลด" class="rounded-lg bg-cosmic/90 border border-white/15 text-xs font-semibold text-white px-2.5 py-1.5 focus:outline-none focus:border-emerald-400">
+              <option value="image/png">PNG (ชัดสูงสุด)</option>
+              <option value="image/webp">WebP (ไฟล์เล็กคม)</option>
+              <option value="image/jpeg">JPEG (แชร์ไว)</option>
+            </select>
+            <span id="exportSizeText" class="text-[11px] text-emerald-200/80 tabular-nums">— MB</span>
+          </div>
+
+          <button
+            type="button"
+            id="downloadBtn"
+            class="flex-1 sm:flex-initial min-h-[40px] px-4 py-2 rounded-xl font-bold text-xs sm:text-sm text-emerald-950 bg-gradient-to-r from-emerald-300 to-cyan-300 hover:from-emerald-200 hover:to-cyan-200 shadow-md shadow-emerald-900/40 flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            <span>ดาวน์โหลดรูป UHD</span>
+          </button>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Compact Telemetry & Status Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+      <div class="gem-glass rounded-2xl p-3.5">
+        <p class="text-[10px] uppercase tracking-wider text-slate-400 mb-0.5">เอนจินประมวลผล</p>
+        <p id="statEngine" class="text-xs sm:text-sm font-bold text-white truncate">กำลังตรวจจับ...</p>
+        <p id="statEngineSub" class="text-[11px] text-slate-400 mt-0.5 truncate">WebGPU พร้อมระบบ WASM สำรอง</p>
+      </div>
+
+      <div class="gem-glass rounded-2xl p-3.5">
+        <p class="text-[10px] uppercase tracking-wider text-slate-400 mb-0.5">ความละเอียดภาพ</p>
+        <p id="statRes" class="text-xs sm:text-sm font-bold text-white truncate">ยังไม่ได้เลือกรูป</p>
+        <p id="statResSub" class="text-[11px] text-slate-400 mt-0.5 truncate">เลือกภาพเพื่อคำนวณขนาด UHD</p>
+      </div>
+
+      <div class="gem-glass rounded-2xl p-3.5 flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[10px] uppercase tracking-wider text-slate-400 mb-0.5">เวลา &amp; แคชโมเดล</p>
+          <p id="statTime" class="text-xs sm:text-sm font-bold text-white truncate">พร้อมทำงาน</p>
+          <p id="statCache" class="text-[11px] text-slate-400 mt-0.5 truncate">ยังไม่ดาวน์โหลดโมเดล</p>
+        </div>
+        <button
+          id="clearCacheBtn"
+          type="button"
+          title="ล้างแคชโมเดล"
+          class="shrink-0 p-2 rounded-xl text-slate-400 hover:text-rose-200 hover:bg-rose-500/15 border border-transparent hover:border-rose-400/25 transition"
+          aria-label="ล้างแคชโมเดล"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Full-size Save Fallback Modal (For mobile WebViews that block a.download) -->
+    <div id="saveModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+      <div class="gem-glass w-full max-w-lg rounded-3xl p-4 sm:p-5 flex flex-col gap-3 max-h-[90vh]">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-bold text-white">แตะค้างที่รูปเพื่อบันทึก</h3>
+          <button id="closeSaveModalBtn" type="button" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition" aria-label="ปิดหน้าต่างบันทึก">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <div class="overflow-auto rounded-2xl border border-white/15 bg-black/40 flex items-center justify-center">
+          <img id="saveModalImg" alt="ภาพ UHD ที่ปรับเสร็จแล้ว" class="max-w-full h-auto block">
+        </div>
+        <p class="text-[11px] sm:text-xs text-slate-300 text-center">
+          หากไฟล์ไม่เริ่มดาวน์โหลดอัตโนมัติ (เช่น เปิดผ่าน ZArchiver) ให้แตะค้างที่ภาพด้านบนแล้วเลือก "ดาวน์โหลด/บันทึกรูปภาพ"
+        </p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center text-[11px] text-slate-400/80 pb-4 leading-relaxed">
+      ขับเคลื่อนด้วย <span class="text-slate-200 font-medium">ONNX Runtime Web</span> และโมเดล <span class="text-slate-200 font-medium">Real-ESRGAN</span> (BSD-3-Clause) • ประมวลผลบนอุปกรณ์ 100% ภาพไม่ออกจากเครื่อง
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONFIGURATION, CDN MIRRORS & VERIFIED MODEL ENDPOINTS
+      // =========================================================================
+      const ORT_VERSION = '1.31.1';
+      const ORT_CDN_MIRRORS = [
+        `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`,
+        `https://unpkg.com/onnxruntime-web@${ORT_VERSION}/dist/`,
+        `https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/${ORT_VERSION}/`
+      ];
+
+      const CACHE_NAME = 'gemini-uhd-assets-v2';
+      const IS_HTTP_ORIGIN = location.protocol === 'https:' || location.protocol === 'http:';
+      const IS_OPAQUE_LOCAL = location.protocol === 'content:' || location.protocol === 'file:';
+
+      const NETWORK_STALL_TIMEOUT_MS = 28000; // Abort only if zero bytes arrive for 28s
+      const SCRIPT_LOAD_TIMEOUT_MS = 18000;
+      const CACHE_OP_TIMEOUT_MS = 1600;       // Prevents hangs in restricted Android WebViews
+      const TILE_PAD = 16;
+
+      /**
+       * Verified CORS-enabled ONNX Real-ESRGAN mirrors:
+       * input: float32 [1,3,H,W] RGB [0..1], output: float32 [1,3,4H,4W] RGB [0..1]
+       */
+      const MODEL_CATALOG = {
+        general: {
+          label: 'ภาพถ่ายทั่วไป',
+          fp16: [
+            'https://huggingface.co/vlad-grig/realesr-general-x4v3-onnx/resolve/main/onnx/model_fp16.onnx'
+          ],
+          fp32: [
+            'https://huggingface.co/vlad-grig/realesr-general-x4v3-onnx/resolve/0e95d93e454cf6b5de9bdf5a1c9e7ec340d38231/onnx/model.onnx',
+            'https://huggingface.co/skillsafe-ai/realesr-general-x4v3/resolve/main/model.onnx'
+          ],
+          sizeFp16: '2.4 MB',
+          sizeFp32: '4.9 MB'
+        },
+        anime: {
+          label: 'อนิเมะ / ลายเส้น',
+          fp16: [],
+          fp32: [
+            'https://huggingface.co/skillsafe-ai/realesr-animevideov3/resolve/main/model.onnx'
+          ],
+          sizeFp16: '2.5 MB',
+          sizeFp32: '2.5 MB'
+        }
+      };
+
+      // =========================================================================
+      // 2. APPLICATION STATE & DOM REFERENCES
+      // =========================================================================
+      const state = {
+        hasImage: false,
+        fileName: 'gemini-uhd-image',
+        originalWidth: 0,
+        originalHeight: 0,
+        workWidth: 0,
+        workHeight: 0,
+        hasAlpha: false,
+        sourceCanvas: null,
+        raw4xCanvas: null,       // Full 4x Real-ESRGAN output (kept for instant 2x/4x scale export)
+        outputCanvas: null,      // Displayed/exported final image matching selected scale
+        selectedModel: 'general',
+        outputScale: 4,          // 2 or 4
+        enginePreference: 'auto',// 'auto' | 'wasm'
+        compareMode: 'split',    // 'split' | 'hold'
+        isPeekingBefore: false,
+        isProcessing: false,
+        isDone: false,           // STRICTLY locks "ปรับภาพ UHD" button once true until image changes
+        jobId: 0,
+        activeAbort: null,       // AbortController for active network downloads
+        elapsedTimer: null,
+        wasmSwitchTimer: null,
+        splitPercent: 50,
+        zoom: 1,
+        // Hardware & Runtime tracking
+        hardwareReady: null,
+        webgpuSupported: false,
+        shaderF16Supported: false,
+        isMobile: false,
+        loadedOrtFlavor: null,   // 'webgpu' | 'wasm'
+        activeCdnBase: null,
+        wasmBinaryCache: new Map(), // filename -> Uint8Array
+        modelBytesCache: new Map(), // url -> Uint8Array
+        sessions: new Map(),        // cacheKey -> InferenceSession
+        exportObjectUrl: null
+      };
+
+      const dom = {
+        engineDot: document.getElementById('engineDot'),
+        engineLabel: document.getElementById('engineLabel'),
+        noticeBanner: document.getElementById('noticeBanner'),
+        noticeIcon: document.getElementById('noticeIcon'),
+        noticeText: document.getElementById('noticeText'),
+        noticeCloseBtn: document.getElementById('noticeCloseBtn'),
+        fileInput: document.getElementById('fileInput'),
+        dropZone: document.getElementById('dropZone'),
+        dragOverlay: document.getElementById('dragOverlay'),
+        emptyState: document.getElementById('emptyState'),
+        loadSampleLink: document.getElementById('loadSampleLink'),
+        viewerWrapper: document.getElementById('viewerWrapper'),
+        viewerResBadge: document.getElementById('viewerResBadge'),
+        viewerTargetBadge: document.getElementById('viewerTargetBadge'),
+        compareToolbar: document.getElementById('compareToolbar'),
+        zoomControls: document.getElementById('zoomControls'),
+        stageScroll: document.getElementById('stageScroll'),
+        compareStage: document.getElementById('compareStage'),
+        beforeCanvas: document.getElementById('beforeCanvas'),
+        afterCanvas: document.getElementById('afterCanvas'),
+        beforeTag: document.getElementById('beforeTag'),
+        afterTag: document.getElementById('afterTag'),
+        splitDivider: document.getElementById('splitDivider'),
+        splitHandle: document.getElementById('splitHandle'),
+        compareHitArea: document.getElementById('compareHitArea'),
+        compareHint: document.getElementById('compareHint'),
+        processingOverlay: document.getElementById('processingOverlay'),
+        progressTitle: document.getElementById('progressTitle'),
+        progressElapsed: document.getElementById('progressElapsed'),
+        progressBar: document.getElementById('progressBar'),
+        progressDetail: document.getElementById('progressDetail'),
+        progressPercent: document.getElementById('progressPercent'),
+        cancelJobBtn: document.getElementById('cancelJobBtn'),
+        switchWasmNowBtn: document.getElementById('switchWasmNowBtn'),
+        modelGeneralBtn: document.getElementById('modelGeneralBtn'),
+        modelAnimeBtn: document.getElementById('modelAnimeBtn'),
+        scale2xBtn: document.getElementById('scale2xBtn'),
+        scale4xBtn: document.getElementById('scale4xBtn'),
+        engAutoBtn: document.getElementById('engAutoBtn'),
+        engWasmBtn: document.getElementById('engWasmBtn'),
+        enhanceBtn: document.getElementById('enhanceBtn'),
+        enhanceBtnIcon: document.getElementById('enhanceBtnIcon'),
+        enhanceBtnLabel: document.getElementById('enhanceBtnLabel'),
+        changeImageBtn: document.getElementById('changeImageBtn'),
+        exportBar: document.getElementById('exportBar'),
+        formatSelect: document.getElementById('formatSelect'),
+        exportSizeText: document.getElementById('exportSizeText'),
+        downloadBtn: document.getElementById('downloadBtn'),
+        statEngine: document.getElementById('statEngine'),
+        statEngineSub: document.getElementById('statEngineSub'),
+        statRes: document.getElementById('statRes'),
+        statResSub: document.getElementById('statResSub'),
+        statTime: document.getElementById('statTime'),
+        statCache: document.getElementById('statCache'),
+        clearCacheBtn: document.getElementById('clearCacheBtn'),
+        saveModal: document.getElementById('saveModal'),
+        saveModalImg: document.getElementById('saveModalImg'),
+        closeSaveModalBtn: document.getElementById('closeSaveModalBtn')
+      };
+
+      // =========================================================================
+      // 3. UI & UTILITY HELPERS
+      // =========================================================================
+      function showNotice(message, type = 'info') {
+        const palettes = {
+          info: 'bg-sky-500/12 border-sky-400/30 text-sky-100',
+          success: 'bg-emerald-500/12 border-emerald-400/35 text-emerald-100',
+          warning: 'bg-amber-500/14 border-amber-400/35 text-amber-100',
+          error: 'bg-rose-500/15 border-rose-400/35 text-rose-100'
+        };
+        const icons = {
+          info: '<svg class="w-4 h-4 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
+          success: '<svg class="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+          warning: '<svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>',
+          error: '<svg class="w-4 h-4 text-rose-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>'
+        };
+        dom.noticeBanner.className = `w-full rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 border backdrop-blur-xl flex items-start gap-2.5 text-xs sm:text-sm fade-slide ${palettes[type] || palettes.info}`;
+        dom.noticeIcon.innerHTML = icons[type] || icons.info;
+        dom.noticeText.textContent = message;
+      }
+
+      function hideNotice() {
+        dom.noticeBanner.classList.add('hidden');
+      }
+
+      function updateEngineUI(statusText, subText, dotColorClass) {
+        dom.engineLabel.textContent = statusText;
+        dom.statEngine.textContent = statusText;
+        if (subText) dom.statEngineSub.textContent = subText;
+        dom.engineDot.className = `w-2 h-2 rounded-full shrink-0 ${dotColorClass}`;
+      }
+
+      function setProgress(percent, title, detail) {
+        const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+        dom.progressBar.style.width = `${Math.max(3, clamped)}%`;
+        dom.progressPercent.textContent = `${clamped}%`;
+        if (title) dom.progressTitle.textContent = title;
+        if (detail) dom.progressDetail.textContent = detail;
+      }
+
+      function startElapsedClock(startMs) {
+        stopElapsedClock();
+        dom.progressElapsed.textContent = '0s';
+        state.elapsedTimer = setInterval(() => {
+          const sec = Math.floor((performance.now() - startMs) / 1000);
+          dom.progressElapsed.textContent = `${sec}s`;
+        }, 500);
+      }
+
+      function stopElapsedClock() {
+        if (state.elapsedTimer) {
+          clearInterval(state.elapsedTimer);
+          state.elapsedTimer = null;
+        }
+        if (state.wasmSwitchTimer) {
+          clearTimeout(state.wasmSwitchTimer);
+          state.wasmSwitchTimer = null;
+        }
+        dom.switchWasmNowBtn.classList.add('hidden');
+      }
+
+      function nextFrame() {
+        return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+      }
+
+      function withTimeout(promise, ms, fallbackValue) {
+        let timer;
+        const timeout = new Promise((resolve) => {
+          timer = setTimeout(() => resolve(fallbackValue), ms);
+        });
+        return Promise.race([promise.finally(() => clearTimeout(timer)), timeout]);
+      }
+
+      /**
+       * Keeps all buttons synchronized with the state machine.
+       * GUARANTEE: Once `state.isDone === true`, the single "ปรับภาพ UHD" button is strictly disabled.
+       */
+      function syncActionButtons() {
+        const lockOptions = state.isProcessing || state.isDone;
+
+        // Model toggle
+        [dom.modelGeneralBtn, dom.modelAnimeBtn].forEach((btn) => {
+          const active = btn.dataset.model === state.selectedModel;
+          btn.disabled = lockOptions;
+          btn.className = active
+            ? 'model-opt flex-1 px-2.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold min-h-[38px] bg-gradient-to-r from-blue-500/30 via-violet-500/30 to-pink-500/25 text-white border border-violet-300/45 shadow-sm transition disabled:opacity-65 disabled:cursor-not-allowed'
+            : 'model-opt flex-1 px-2.5 py-2 rounded-lg text-[11px] sm:text-xs font-medium min-h-[38px] text-slate-400 hover:text-white border border-transparent transition disabled:opacity-40 disabled:cursor-not-allowed';
+        });
+
+        // Scale toggle
+        [dom.scale2xBtn, dom.scale4xBtn].forEach((btn) => {
+          const active = Number(btn.dataset.scale) === state.outputScale;
+          btn.disabled = lockOptions;
+          btn.className = active
+            ? 'scale-opt flex-1 px-2 py-2 rounded-lg text-[11px] sm:text-xs font-semibold min-h-[38px] bg-gradient-to-r from-cyan-500/25 to-blue-500/30 text-white border border-cyan-300/45 shadow-sm transition disabled:opacity-65 disabled:cursor-not-allowed'
+            : 'scale-opt flex-1 px-2 py-2 rounded-lg text-[11px] sm:text-xs font-medium min-h-[38px] text-slate-400 hover:text-white border border-transparent transition disabled:opacity-40 disabled:cursor-not-allowed';
+        });
+
+        // Engine preference toggle
+        [dom.engAutoBtn, dom.engWasmBtn].forEach((btn) => {
+          const active = btn.dataset.eng === state.enginePreference;
+          btn.disabled = state.isProcessing;
+          btn.className = active
+            ? 'eng-opt px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/14 text-white border border-white/25 transition disabled:opacity-50'
+            : 'eng-opt px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-400 hover:text-white border border-transparent transition disabled:opacity-40';
+        });
+
+        dom.changeImageBtn.disabled = state.isProcessing;
+
+        // Primary SINGLE Enhance button
+        dom.enhanceBtn.classList.remove('gem-cta-done');
+        if (state.isProcessing) {
+          dom.enhanceBtn.disabled = true;
+          dom.enhanceBtnIcon.innerHTML = '<svg class="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-95" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>';
+          dom.enhanceBtnLabel.textContent = 'กำลังปรับภาพ UHD...';
+          dom.exportBar.classList.add('hidden');
+        } else if (state.isDone) {
+          dom.enhanceBtn.disabled = true;
+          dom.enhanceBtn.classList.add('gem-cta-done');
+          dom.enhanceBtnIcon.innerHTML = '<svg class="w-5 h-5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+          dom.enhanceBtnLabel.textContent = 'ปรับภาพ UHD เสร็จแล้ว';
+          dom.exportBar.classList.remove('hidden');
+        } else if (state.hasImage) {
+          dom.enhanceBtn.disabled = false;
+          dom.enhanceBtnIcon.innerHTML = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5C12.4 6.8 17.2 11.6 22.5 12C17.2 12.4 12.4 17.2 12 22.5C11.6 17.2 6.8 12.4 1.5 12C6.8 11.6 11.6 6.8 12 1.5Z"/></svg>';
+          dom.enhanceBtnLabel.textContent = 'ปรับภาพ UHD';
+          dom.exportBar.classList.add('hidden');
+        } else {
+          dom.enhanceBtn.disabled = true;
+          dom.enhanceBtnIcon.innerHTML = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5C12.4 6.8 17.2 11.6 22.5 12C17.2 12.4 12.4 17.2 12 22.5C11.6 17.2 6.8 12.4 1.5 12C6.8 11.6 11.6 6.8 12 1.5Z"/></svg>';
+          dom.enhanceBtnLabel.textContent = 'ปรับภาพ UHD';
+          dom.exportBar.classList.add('hidden');
+        }
+      }
+
+      function refreshTargetBadge() {
+        if (!state.hasImage) return;
+        const outW = state.workWidth * state.outputScale;
+        const outH = state.workHeight * state.outputScale;
+        dom.viewerResBadge.textContent = `${state.workWidth} × ${state.workHeight}`;
+        dom.viewerTargetBadge.textContent = state.isDone
+          ? `เสร็จแล้ว ${outW} × ${outH}`
+          : `${state.outputScale}× • ${outW} × ${outH}`;
+        dom.statRes.textContent = `${state.workWidth}×${state.workHeight} → ${outW}×${outH}`;
+      }
+
+      // =========================================================================
+      // 4. SAFE CACHE API WRAPPERS (Disabled on content:// & file://)
+      // =========================================================================
+      async function cacheGetBytes(keyUrl) {
+        if (!IS_HTTP_ORIGIN || !('caches' in window)) return null;
+        try {
+          const cache = await withTimeout(caches.open(CACHE_NAME), CACHE_OP_TIMEOUT_MS, null);
+          if (!cache) return null;
+          const match = await withTimeout(cache.match(keyUrl), CACHE_OP_TIMEOUT_MS, null);
+          if (!match) return null;
+          const buf = await withTimeout(match.arrayBuffer(), CACHE_OP_TIMEOUT_MS * 2, null);
+          return buf ? new Uint8Array(buf) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function cachePutBytes(keyUrl, bytes) {
+        if (!IS_HTTP_ORIGIN || !('caches' in window)) return;
+        try {
+          const cache = await withTimeout(caches.open(CACHE_NAME), CACHE_OP_TIMEOUT_MS, null);
+          if (!cache) return;
+          const resp = new Response(bytes, { headers: { 'Content-Type': 'application/octet-stream' } });
+          await withTimeout(cache.put(keyUrl, resp), CACHE_OP_TIMEOUT_MS * 3, null);
+        } catch (_) {
+          // Ignore quota or private-mode errors safely
+        }
+      }
+
+      async function clearAllCaches() {
+        state.modelBytesCache.clear();
+        state.wasmBinaryCache.clear();
+        if (IS_HTTP_ORIGIN && 'caches' in window) {
+          try {
+            await withTimeout(caches.delete(CACHE_NAME), 2000, false);
+          } catch (_) {}
+        }
+        dom.statCache.textContent = 'ล้างแคชเรียบร้อยแล้ว';
+        showNotice('ล้างแคชโมเดลและไฟล์ WASM เรียบร้อยแล้ว ครั้งถัดไปจะดาวน์โหลดใหม่', 'info');
+      }
+
+      // =========================================================================
+      // 5. STREAMING DOWNLOADER (Live Speed, MB, Stall Timeout, Abort Support)
+      // =========================================================================
+      async function streamFetchBytes(url, options) {
+        const { jobId, signal, progressStart, progressSpan, title, minBytes = 50000, fallbackSizeLabel = '' } = options;
+
+        const controller = new AbortController();
+        const onExternalAbort = () => controller.abort();
+        if (signal) {
+          if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+          signal.addEventListener('abort', onExternalAbort, { once: true });
+        }
+
+        let stallTimer = null;
+        const resetStallTimer = () => {
+          if (stallTimer) clearTimeout(stallTimer);
+          stallTimer = setTimeout(() => {
+            controller.abort(new Error('STALL_TIMEOUT'));
+          }, NETWORK_STALL_TIMEOUT_MS);
+        };
+
+        try {
+          resetStallTimer();
+          const response = await fetch(url, {
+            mode: 'cors',
+            credentials: 'omit',
+            signal: controller.signal
+          });
+          resetStallTimer();
+
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+          const totalBytes = Number(response.headers.get('content-length')) || 0;
+          const startedAt = performance.now();
+          let lastUiUpdate = 0;
+          let received = 0;
+          const chunks = [];
+
+          if (response.body && response.body.getReader) {
+            const reader = response.body.getReader();
+            while (true) {
+              if (jobId !== state.jobId) throw new DOMException('Aborted', 'AbortError');
+              const { done, value } = await reader.read();
+              if (done) break;
+
+              resetStallTimer();
+              chunks.push(value);
+              received += value.byteLength;
+
+              const now = performance.now();
+              if (now - lastUiUpdate > 140) {
+                lastUiUpdate = now;
+                const elapsedSec = Math.max(0.2, (now - startedAt) / 1000);
+                const bytesPerSec = received / elapsedSec;
+                const speedText = bytesPerSec >= 1024 * 1024
+                  ? `${(bytesPerSec / (1024 * 1024)).toFixed(2)} MB/s`
+                  : `${Math.max(1, Math.round(bytesPerSec / 1024))} KB/s`;
+
+                const mbGot = (received / (1024 * 1024)).toFixed(2);
+                if (totalBytes > 0) {
+                  const mbTotal = (totalBytes / (1024 * 1024)).toFixed(2);
+                  const ratio = Math.min(1, received / totalBytes);
+                  setProgress(
+                    progressStart + ratio * progressSpan,
+                    title,
+                    `${mbGot} / ${mbTotal} MB • ${speedText}`
+                  );
+                } else {
+                  const est = fallbackSizeLabel ? ` / ~${fallbackSizeLabel}` : '';
+                  setProgress(
+                    progressStart + progressSpan * 0.45,
+                    title,
+                    `${mbGot}${est} MB • ${speedText}`
+                  );
+                }
+              }
+            }
+          } else {
+            const buf = await response.arrayBuffer();
+            received = buf.byteLength;
+            chunks.push(new Uint8Array(buf));
+          }
+
+          const out = new Uint8Array(received);
+          let offset = 0;
+          for (const chunk of chunks) {
+            out.set(chunk, offset);
+            offset += chunk.byteLength;
+          }
+
+          if (out.byteLength < minBytes) {
+            throw new Error('ไฟล์ที่ดาวน์โหลดไม่สมบูรณ์');
+          }
+          return out;
+        } catch (err) {
+          if (controller.signal.reason && controller.signal.reason.message === 'STALL_TIMEOUT') {
+            throw new Error('การดาวน์โหลดหยุดนิ่งนานเกินไป กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่');
+          }
+          throw err;
+        } finally {
+          if (stallTimer) clearTimeout(stallTimer);
+          if (signal) signal.removeEventListener('abort', onExternalAbort);
+        }
+      }
+
+      // =========================================================================
+      // 6. HARDWARE DETECTION & LIGHTWEIGHT ONNX RUNTIME LOADER
+      // =========================================================================
+      async function detectHardware() {
+        state.isMobile =
+          window.matchMedia('(max-width: 768px)').matches ||
+          ('ontouchstart' in window && navigator.maxTouchPoints > 0);
+
+        if ('gpu' in navigator) {
+          try {
+            const adapter = await withTimeout(
+              navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }),
+              2500,
+              null
+            );
+            if (adapter) {
+              state.webgpuSupported = true;
+              state.shaderF16Supported = Boolean(adapter.features && adapter.features.has('shader-f16'));
+            }
+          } catch (_) {
+            state.webgpuSupported = false;
+            state.shaderF16Supported = false;
+          }
+        }
+
+        if (state.webgpuSupported) {
+          updateEngineUI(
+            `WebGPU • ${state.shaderF16Supported ? 'FP16' : 'FP32'}`,
+            'เร่งความเร็วด้วย GPU (มี WASM สำรอง)',
+            'bg-emerald-400'
+          );
+        } else {
+          updateEngineUI(
+            'WASM CPU',
+            `ไม่พบ WebGPU • ใช้ CPU (${self.crossOriginIsolated ? 'Multi-thread' : 'Single-thread'})`,
+            'bg-sky-400'
+          );
+        }
+
+        // Warn politely when opened directly from ZArchiver content:// or file://
+        if (IS_OPAQUE_LOCAL) {
+          showNotice(
+            'ตรวจพบการเปิดไฟล์จากในเครื่องโดยตรง (content:// / file://) ระบบปิดแคชบางส่วนเพื่อกันค้างให้แล้ว แนะนำต่อ Wi-Fi เมื่อโหลดครั้งแรก หรือเปิดผ่าน Chrome บน HTTPS / Local Server เพื่อความเร็วสูงสุดครับ',
+            'warning'
+          );
+        }
+
+        // Silently pre-load ONLY the tiny ~55-70 KB JS wrapper on HTTP(S) so startup feels snappy
+        if (IS_HTTP_ORIGIN) {
+          const flavor = state.webgpuSupported ? 'webgpu' : 'wasm';
+          loadOrtScript(flavor, null).catch(() => {});
+        }
+      }
+
+      function getMaxInputSide() {
+        const useGpu = state.webgpuSupported && state.enginePreference !== 'wasm';
+        if (useGpu) {
+          return state.isMobile ? 768 : 1024;
+        }
+        return state.isMobile ? 512 : 768;
+      }
+
+      function getTileSize(backend) {
+        if (backend === 'webgpu') {
+          return state.isMobile ? 192 : 256;
+        }
+        return 128;
+      }
+
+      /**
+       * Dynamically loads lightweight ort.webgpu.min.js (~69 KB) or ort.wasm.min.js (~52 KB)
+       * with explicit timeout and synced `activeCdnBase`. (11× smaller than ort.all.min.js!)
+       */
+      async function loadOrtScript(preferredFlavor, jobId) {
+        if (window.ort && state.activeCdnBase) {
+          return window.ort;
+        }
+
+        const scriptName = preferredFlavor === 'webgpu' ? 'ort.webgpu.min.js' : 'ort.wasm.min.js';
+        let lastErr = null;
+
+        for (let i = 0; i < ORT_CDN_MIRRORS.length; i++) {
+          if (jobId !== null && jobId !== state.jobId) {
+            throw new DOMException('Aborted', 'AbortError');
+          }
+          const base = ORT_CDN_MIRRORS[i];
+          const url = base + scriptName;
+
+          if (jobId !== null) {
+            setProgress(
+              3 + i * 2,
+              'กำลังโหลดไลบรารี ONNX Runtime...',
+              `CDN #${i + 1} (${scriptName})`
+            );
+          }
+
+          try {
+            await new Promise((resolve, reject) => {
+              const script = document.createElement('script');
+              let settled = false;
+              const timer = setTimeout(() => {
+                if (settled) return;
+                settled = true;
+                script.remove();
+                reject(new Error(`CDN timeout: ${base}`));
+              }, SCRIPT_LOAD_TIMEOUT_MS);
+
+              script.src = url;
+              script.async = true;
+              script.crossOrigin = 'anonymous';
+              script.onload = () => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                resolve();
+              };
+              script.onerror = () => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                script.remove();
+                reject(new Error(`CDN load error: ${url}`));
+              };
+              document.head.appendChild(script);
+            });
+
+            if (window.ort) {
+              state.activeCdnBase = base;
+              state.loadedOrtFlavor = preferredFlavor;
+              return window.ort;
+            }
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+
+        throw lastErr || new Error('ไม่สามารถโหลดไฟล์ไลบรารี ONNX Runtime Web ได้ กรุณาตรวจเช็กอินเทอร์เน็ต');
+      }
+
+      /**
+       * Pre-fetches the WASM binary with REAL streaming download progress & caches it,
+       * eliminating the silent 14–28 MB freeze inside InferenceSession.create().
+       */
+      async function prepareWasmBinary(ort, jobId, signal) {
+        const isJsep = state.loadedOrtFlavor === 'webgpu';
+        const wasmFilename = isJsep ? 'ort-wasm-simd-threaded.jsep.wasm' : 'ort-wasm-simd-threaded.wasm';
+        const approxMb = isJsep ? '28 MB' : '14 MB';
+
+        ort.env.wasm.wasmPaths = state.activeCdnBase;
+        ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
+        ort.env.wasm.proxy = false;
+
+        // 1) In-memory cache
+        if (state.wasmBinaryCache.has(wasmFilename)) {
+          const cached = state.wasmBinaryCache.get(wasmFilename);
+          ort.env.wasm.wasmBinary = cached.slice().buffer;
+          return true;
+        }
+
+        // 2) Persistent HTTP Cache API
+        const cacheUrl = state.activeCdnBase + wasmFilename;
+        const fromCache = await cacheGetBytes(cacheUrl);
+        if (fromCache && fromCache.byteLength > 5_000_000) {
+          state.wasmBinaryCache.set(wasmFilename, fromCache);
+          ort.env.wasm.wasmBinary = fromCache.slice().buffer;
+          dom.statCache.textContent = 'โหลด WASM จากแคชเครื่องแล้ว';
+          return true;
+        }
+
+        // 3) Stream download with live MB / KB/s feedback from active + backup CDNs
+        const mirrorOrder = [
+          state.activeCdnBase,
+          ...ORT_CDN_MIRRORS.filter((u) => u !== state.activeCdnBase)
+        ];
+
+        for (let i = 0; i < mirrorOrder.length; i++) {
+          const url = mirrorOrder[i] + wasmFilename;
+          try {
+            const bytes = await streamFetchBytes(url, {
+              jobId,
+              signal,
+              progressStart: 6,
+              progressSpan: 24,
+              title: i === 0
+                ? `กำลังโหลดเอนจิน WASM (${approxMb}, ครั้งแรกเท่านั้น)...`
+                : `กำลังลองโหลด WASM สำรอง #${i + 1}...`,
+              minBytes: 5_000_000,
+              fallbackSizeLabel: approxMb
+            });
+
+            if (jobId !== state.jobId) return false;
+            state.wasmBinaryCache.set(wasmFilename, bytes);
+            await cachePutBytes(cacheUrl, bytes);
+            ort.env.wasm.wasmBinary = bytes.slice().buffer;
+            dom.statCache.textContent = 'แคช WASM และพร้อมใช้งาน';
+            return true;
+          } catch (err) {
+            if (err && err.name === 'AbortError') throw err;
+            console.warn('[Gemini UHD] WASM prefetch mirror failed:', url, err);
+          }
+        }
+
+        // Fallback: let ORT try loading normally from wasmPaths
+        ort.env.wasm.wasmBinary = undefined;
+        return false;
+      }
+
+      /**
+       * Fetches a Real-ESRGAN ONNX model with cache + streaming MB progress + mirror fallback.
+       */
+      async function fetchModelBytes(urls, sizeLabel, jobId, signal) {
+        let lastErr = null;
+        for (let i = 0; i < urls.length; i++) {
+          const url = urls[i];
+
+          if (state.modelBytesCache.has(url)) {
+            return state.modelBytesCache.get(url);
+          }
+
+          const cached = await cacheGetBytes(url);
+          if (cached && cached.byteLength > 100_000) {
+            state.modelBytesCache.set(url, cached);
+            dom.statCache.textContent = 'โหลดโมเดลจากแคชเครื่องแล้ว';
+            return cached;
+          }
+
+          try {
+            const bytes = await streamFetchBytes(url, {
+              jobId,
+              signal,
+              progressStart: 31,
+              progressSpan: 11,
+              title: i === 0
+                ? `กำลังโหลดโมเดล Real-ESRGAN (${sizeLabel})...`
+                : `กำลังลองลิงก์โมเดลสำรอง #${i + 1}...`,
+              minBytes: 100_000,
+              fallbackSizeLabel: sizeLabel
+            });
+
+            if (jobId !== state.jobId) return null;
+            state.modelBytesCache.set(url, bytes);
+            await cachePutBytes(url, bytes);
+            dom.statCache.textContent = 'ดาวน์โหลดและแคชโมเดลแล้ว';
+            return bytes;
+          } catch (err) {
+            if (err && err.name === 'AbortError') throw err;
+            lastErr = err;
+          }
+        }
+        throw lastErr || new Error('ไม่สามารถดาวน์โหลดโมเดล Real-ESRGAN ได้');
+      }
+
+      /**
+       * Creates or retrieves cached ONNX Runtime InferenceSession with WebGPU→WASM fallback.
+       */
+      async function getOrCreateSession(modelKey, forceBackend, jobId, signal) {
+        const allowGpu = forceBackend
+          ? forceBackend === 'webgpu'
+          : (state.webgpuSupported && state.enginePreference !== 'wasm');
+
+        const preferredFlavor = state.loadedOrtFlavor || (allowGpu ? 'webgpu' : 'wasm');
+        const ort = await loadOrtScript(preferredFlavor, jobId);
+        if (jobId !== state.jobId) return null;
+
+        // Pre-fetch the WASM runtime binary with visible progress BEFORE session compile
+        await prepareWasmBinary(ort, jobId, signal);
+        if (jobId !== state.jobId) return null;
+
+        const spec = MODEL_CATALOG[modelKey];
+        const plans = [];
+
+        if (allowGpu && state.loadedOrtFlavor === 'webgpu') {
+          if (state.shaderF16Supported && spec.fp16.length > 0) {
+            plans.push({ backend: 'webgpu', precision: 'fp16', urls: spec.fp16, size: spec.sizeFp16 });
+          }
+          plans.push({ backend: 'webgpu', precision: 'fp32', urls: spec.fp32, size: spec.sizeFp32 });
+        }
+
+        if (!forceBackend || forceBackend === 'wasm') {
+          plans.push({ backend: 'wasm', precision: 'fp32', urls: spec.fp32, size: spec.sizeFp32 });
+        }
+
+        let lastErr = null;
+        for (const plan of plans) {
+          if (jobId !== state.jobId) return null;
+          const cacheKey = `${modelKey}_${plan.backend}_${plan.precision}`;
+          if (state.sessions.has(cacheKey)) {
+            return { session: state.sessions.get(cacheKey), backend: plan.backend, precision: plan.precision, ort };
+          }
+
+          try {
+            const modelBytes = await fetchModelBytes(plan.urls, plan.size, jobId, signal);
+            if (!modelBytes || jobId !== state.jobId) return null;
+
+            const isGpu = plan.backend === 'webgpu';
+            setProgress(
+              44,
+              `กำลังคอมไพล์ ${isGpu ? 'WebGPU Shader' : 'WASM CPU'}...`,
+              `เตรียมโมเดล ${spec.label} (${plan.precision.toUpperCase()})`
+            );
+            await nextFrame();
+
+            // Reveal a quick "Switch to WASM CPU" escape button if GPU compile takes > 14s
+            if (isGpu) {
+              if (state.wasmSwitchTimer) clearTimeout(state.wasmSwitchTimer);
+              state.wasmSwitchTimer = setTimeout(() => {
+                if (state.isProcessing && jobId === state.jobId) {
+                  dom.switchWasmNowBtn.classList.remove('hidden');
+                }
+              }, 14000);
+            }
+
+            let session;
+            try {
+              session = await ort.InferenceSession.create(modelBytes, {
+                executionProviders: [plan.backend],
+                graphOptimizationLevel: 'all'
+              });
+            } catch (createErr) {
+              // Retry once without custom wasmBinary in case browser expects URL-loaded binary
+              if (ort.env.wasm.wasmBinary) {
+                console.warn('[Gemini UHD] Retrying without preloaded wasmBinary:', createErr);
+                ort.env.wasm.wasmBinary = undefined;
+                session = await ort.InferenceSession.create(modelBytes, {
+                  executionProviders: [plan.backend],
+                  graphOptimizationLevel: 'all'
+                });
+              } else {
+                throw createErr;
+              }
+            } finally {
+              if (state.wasmSwitchTimer) {
+                clearTimeout(state.wasmSwitchTimer);
+                state.wasmSwitchTimer = null;
+              }
+              dom.switchWasmNowBtn.classList.add('hidden');
+            }
+
+            if (jobId !== state.jobId) {
+              try { if (typeof session.release === 'function') await session.release(); } catch (_) {}
+              return null;
+            }
+
+            state.sessions.set(cacheKey, session);
+            updateEngineUI(
+              `${isGpu ? 'WebGPU' : 'WASM CPU'} • ${plan.precision.toUpperCase()}`,
+              isGpu ? 'กำลังใช้การ์ดจอประมวลผล' : 'กำลังใช้ CPU สำรอง',
+              isGpu ? 'bg-emerald-400' : 'bg-sky-400'
+            );
+
+            return { session, backend: plan.backend, precision: plan.precision, ort };
+          } catch (err) {
+            if (err && err.name === 'AbortError') throw err;
+            lastErr = err;
+            console.warn(`[Gemini UHD] Failed creating session ${cacheKey}:`, err);
+            if (plan.backend === 'webgpu' && !forceBackend) {
+              showNotice('WebGPU เริ่มทำงานไม่สำเร็จบนอุปกรณ์นี้ ระบบกำลังสลับไปใช้ WASM CPU สำรองให้อัตโนมัติ...', 'warning');
+            }
+          }
+        }
+
+        throw lastErr || new Error('ไม่สามารถเริ่มต้นเอนจิน AI ได้');
+      }
+
+      // =========================================================================
+      // 7. IMAGE PREPROCESSING & TILED 4× REAL-ESRGAN ENGINE
+      // =========================================================================
+      async function bleedTransparentPixels(rgba, width, height) {
+        const out = new Uint8ClampedArray(rgba);
+        const passes = 4; // Faster & cleaner on mobile devices
+
+        for (let p = 0; p < passes; p++) {
+          const src = new Uint8ClampedArray(out);
+          let changed = false;
+
+          for (let y = 0; y < height; y++) {
+            const row = y * width;
+            for (let x = 0; x < width; x++) {
+              const idx = (row + x) * 4;
+              if (src[idx + 3] > 0) continue;
+
+              let r = 0, g = 0, b = 0, count = 0;
+              const y0 = y > 0 ? y - 1 : 0;
+              const y1 = y < height - 1 ? y + 1 : height - 1;
+              const x0 = x > 0 ? x - 1 : 0;
+              const x1 = x < width - 1 ? x + 1 : width - 1;
+
+              for (let ny = y0; ny <= y1; ny++) {
+                const nRow = ny * width;
+                for (let nx = x0; nx <= x1; nx++) {
+                  const nIdx = (nRow + nx) * 4;
+                  if (src[nIdx + 3] > 0) {
+                    r += src[nIdx];
+                    g += src[nIdx + 1];
+                    b += src[nIdx + 2];
+                    count++;
+                  }
+                }
+              }
+
+              if (count > 0) {
+                out[idx] = (r / count) | 0;
+                out[idx + 1] = (g / count) | 0;
+                out[idx + 2] = (b / count) | 0;
+                out[idx + 3] = 255;
+                changed = true;
+              }
+            }
+          }
+          if (!changed) break;
+          await nextFrame();
+        }
+        return out;
+      }
+
+      function extractTileNCHW(rgbSource, imgW, imgH, x0, y0, tileW, tileH) {
+        const area = tileW * tileH;
+        const floatData = new Float32Array(3 * area);
+        const gBase = area;
+        const bBase = area * 2;
+        const inv255 = 1 / 255;
+
+        for (let ty = 0; ty < tileH; ty++) {
+          const sy = Math.min(imgH - 1, Math.max(0, y0 + ty));
+          const rowSrcOffset = sy * imgW;
+          const rowDstOffset = ty * tileW;
+          for (let tx = 0; tx < tileW; tx++) {
+            const sx = Math.min(imgW - 1, Math.max(0, x0 + tx));
+            const sIdx = (rowSrcOffset + sx) * 4;
+            const dIdx = rowDstOffset + tx;
+            floatData[dIdx] = rgbSource[sIdx] * inv255;
+            floatData[gBase + dIdx] = rgbSource[sIdx + 1] * inv255;
+            floatData[bBase + dIdx] = rgbSource[sIdx + 2] * inv255;
+          }
+        }
+        return floatData;
+      }
+
+      async function runTiledUpscale(engine, jobId) {
+        const { session, backend, ort } = engine;
+        const inputName = session.inputNames[0];
+        const outputName = session.outputNames[0];
+
+        const srcW = state.workWidth;
+        const srcH = state.workHeight;
+        const srcCtx = state.sourceCanvas.getContext('2d', { willReadFrequently: true });
+        const rawImage = srcCtx.getImageData(0, 0, srcW, srcH);
+
+        const rgbBuffer = state.hasAlpha
+          ? await bleedTransparentPixels(rawImage.data, srcW, srcH)
+          : rawImage.data;
+
+        const outW = srcW * 4;
+        const outH = srcH * 4;
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = outW;
+        outCanvas.height = outH;
+        const outCtx = outCanvas.getContext('2d');
+        const outImage = outCtx.createImageData(outW, outH);
+        const outPixels = outImage.data;
+
+        let scaledAlpha = null;
+        if (state.hasAlpha) {
+          const alphaTmp = document.createElement('canvas');
+          alphaTmp.width = outW;
+          alphaTmp.height = outH;
+          const aCtx = alphaTmp.getContext('2d');
+          aCtx.imageSmoothingEnabled = true;
+          aCtx.imageSmoothingQuality = 'high';
+          aCtx.drawImage(state.sourceCanvas, 0, 0, outW, outH);
+          scaledAlpha = aCtx.getImageData(0, 0, outW, outH).data;
+        }
+
+        const tileSize = getTileSize(backend);
+        const tilesX = Math.ceil(srcW / tileSize);
+        const tilesY = Math.ceil(srcH / tileSize);
+        const totalTiles = tilesX * tilesY;
+        let doneTiles = 0;
+
+        for (let ty = 0; ty < tilesY; ty++) {
+          for (let tx = 0; tx < tilesX; tx++) {
+            if (jobId !== state.jobId) return null;
+
+            const innerX = tx * tileSize;
+            const innerY = ty * tileSize;
+            const innerW = Math.min(tileSize, srcW - innerX);
+            const innerH = Math.min(tileSize, srcH - innerY);
+
+            const fullTileW = innerW + TILE_PAD * 2;
+            const fullTileH = innerH + TILE_PAD * 2;
+
+            const pct = 46 + (doneTiles / totalTiles) * 51;
+            setProgress(
+              pct,
+              backend === 'webgpu' ? 'กำลังขยายภาพด้วย WebGPU...' : 'กำลังขยายภาพด้วย WASM CPU...',
+              `บล็อกที่ ${doneTiles + 1} / ${totalTiles}`
+            );
+            await nextFrame();
+
+            const nchw = extractTileNCHW(rgbBuffer, srcW, srcH, innerX - TILE_PAD, innerY - TILE_PAD, fullTileW, fullTileH);
+            const inputTensor = new ort.Tensor('float32', nchw, [1, 3, fullTileH, fullTileW]);
+            let outputTensor = null;
+
+            try {
+              const feeds = {};
+              feeds[inputName] = inputTensor;
+              const results = await session.run(feeds);
+              outputTensor = results[outputName];
+
+              if (jobId !== state.jobId) return null;
+
+              const outData = outputTensor.data;
+              const outDims = outputTensor.dims;
+              const tensorH = outDims[2] || fullTileH * 4;
+              const tensorW = outDims[3] || fullTileW * 4;
+              const scale = Math.round(tensorH / fullTileH) || 4;
+              const planeArea = tensorH * tensorW;
+
+              const cropLeft = TILE_PAD * scale;
+              const cropTop = TILE_PAD * scale;
+              const dstStartX = innerX * scale;
+              const dstStartY = innerY * scale;
+              const copyW = innerW * scale;
+              const copyH = innerH * scale;
+
+              for (let y = 0; y < copyH; y++) {
+                const srcRow = (cropTop + y) * tensorW + cropLeft;
+                const dstRow = ((dstStartY + y) * outW + dstStartX) * 4;
+                for (let x = 0; x < copyW; x++) {
+                  const s = srcRow + x;
+                  const d = dstRow + x * 4;
+
+                  let r = outData[s];
+                  let g = outData[planeArea + s];
+                  let b = outData[planeArea * 2 + s];
+                  if (r < 0) r = 0; else if (r > 1) r = 1;
+                  if (g < 0) g = 0; else if (g > 1) g = 1;
+                  if (b < 0) b = 0; else if (b > 1) b = 1;
+
+                  outPixels[d] = (r * 255 + 0.5) | 0;
+                  outPixels[d + 1] = (g * 255 + 0.5) | 0;
+                  outPixels[d + 2] = (b * 255 + 0.5) | 0;
+                  outPixels[d + 3] = scaledAlpha ? scaledAlpha[d + 3] : 255;
+                }
+              }
+            } finally {
+              try { if (inputTensor && typeof inputTensor.dispose === 'function') inputTensor.dispose(); } catch (_) {}
+              try { if (outputTensor && typeof outputTensor.dispose === 'function') outputTensor.dispose(); } catch (_) {}
+            }
+
+            doneTiles++;
+          }
+        }
+
+        outCtx.putImageData(outImage, 0, 0);
+        return outCanvas;
+      }
+
+      /**
+       * Scales the 4x neural output cleanly to the requested final size (2x or 4x).
+       */
+      function buildFinalOutputCanvas(raw4x, targetScale) {
+        if (targetScale === 4) return raw4x;
+        const targetW = state.workWidth * targetScale;
+        const targetH = state.workHeight * targetScale;
+        const c = document.createElement('canvas');
+        c.width = targetW;
+        c.height = targetH;
+        const ctx = c.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(raw4x, 0, 0, targetW, targetH);
+        return c;
+      }
+
+      // =========================================================================
+      // 8. IMAGE LOADING, SAMPLE GENERATOR & VIEWER LAYOUT
+      // =========================================================================
+      function resetComparisonUI() {
+        state.isDone = false;
+        state.raw4xCanvas = null;
+        state.outputCanvas = null;
+        state.isPeekingBefore = false;
+        state.zoom = 1;
+        state.splitPercent = 50;
+        if (state.exportObjectUrl) {
+          URL.revokeObjectURL(state.exportObjectUrl);
+          state.exportObjectUrl = null;
+        }
+
+        dom.afterCanvas.classList.add('hidden');
+        dom.beforeCanvas.style.clipPath = 'none';
+        dom.beforeCanvas.style.opacity = '1';
+        dom.beforeTag.classList.add('hidden');
+        dom.afterTag.classList.add('hidden');
+        dom.splitDivider.classList.add('hidden');
+        dom.compareHitArea.classList.add('hidden');
+        dom.compareHint.classList.add('hidden');
+        dom.compareToolbar.classList.add('hidden');
+        dom.processingOverlay.classList.add('hidden');
+        applyZoom(1);
+        setCompareMode('split');
+      }
+
+      function updateStageSizing() {
+        if (!state.workWidth || !state.workHeight) return;
+        const ratio = state.workWidth / state.workHeight;
+        dom.compareStage.style.aspectRatio = `${state.workWidth} / ${state.workHeight}`;
+        const maxStageVh = state.isMobile ? 44 : 54;
+        if (state.zoom === 1) {
+          dom.compareStage.style.width = '100%';
+          dom.compareStage.style.maxWidth = ratio < 1 ? `min(100%, ${Math.round(ratio * maxStageVh)}vh)` : '100%';
+        } else {
+          dom.compareStage.style.width = `${state.zoom * 100}%`;
+          dom.compareStage.style.maxWidth = 'none';
+        }
+      }
+
+      async function loadImageElement(imgEl, baseName) {
+        if (state.hardwareReady) {
+          await state.hardwareReady;
+        }
+
+        // Abort any active task cleanly when changing image
+        cancelActiveJob(true);
+        resetComparisonUI();
+        hideNotice();
+
+        const natW = imgEl.naturalWidth || imgEl.width;
+        const natH = imgEl.naturalHeight || imgEl.height;
+        if (!natW || !natH) {
+          showNotice('ไม่สามารถอ่านขนาดไฟล์รูปภาพได้ กรุณาลองเลือกไฟล์อื่น', 'error');
+          return;
+        }
+
+        const maxSide = getMaxInputSide();
+        let workW = natW;
+        let workH = natH;
+        const largest = Math.max(natW, natH);
+        let wasResized = false;
+
+        if (largest > maxSide) {
+          const factor = maxSide / largest;
+          workW = Math.max(16, Math.round(natW * factor));
+          workH = Math.max(16, Math.round(natH * factor));
+          wasResized = true;
+        }
+
+        const srcCanvas = document.createElement('canvas');
+        srcCanvas.width = workW;
+        srcCanvas.height = workH;
+        const ctx = srcCanvas.getContext('2d', { willReadFrequently: true });
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(imgEl, 0, 0, workW, workH);
+
+        // Quick alpha channel check
+        let hasAlpha = false;
+        const sample = ctx.getImageData(0, 0, workW, workH).data;
+        for (let i = 3; i < sample.length; i += 16) {
+          if (sample[i] < 250) {
+            hasAlpha = true;
+            break;
+          }
+        }
+
+        state.hasImage = true;
+        state.fileName = baseName.replace(/\.[^.]+$/, '') || 'gemini-uhd-image';
+        state.originalWidth = natW;
+        state.originalHeight = natH;
+        state.workWidth = workW;
+        state.workHeight = workH;
+        state.hasAlpha = hasAlpha;
+        state.sourceCanvas = srcCanvas;
+
+        // Render preview with fair bilinear smoothing
+        dom.beforeCanvas.width = workW;
+        dom.beforeCanvas.height = workH;
+        const bCtx = dom.beforeCanvas.getContext('2d');
+        bCtx.imageSmoothingEnabled = true;
+        bCtx.imageSmoothingQuality = 'high';
+        bCtx.drawImage(srcCanvas, 0, 0);
+
+        dom.emptyState.classList.add('hidden');
+        dom.viewerWrapper.classList.remove('hidden');
+        updateStageSizing();
+        refreshTargetBadge();
+
+        dom.statResSub.textContent = hasAlpha ? 'รักษาพื้นหลังโปร่งใส (Alpha PNG)' : 'พร้อมขยายด้วย Real-ESRGAN';
+        dom.statTime.textContent = 'พร้อมปรับภาพ';
+
+        if (wasResized) {
+          showNotice(
+            `ภาพเดิมใหญ่มาก (${natW}×${natH}) ปรับขนาดทำงานเป็น ${workW}×${workH} เพื่อป้องกันมือถือแรมเต็ม ก่อนขยายเป็น ${workW * state.outputScale}×${workH * state.outputScale} px`,
+            'info'
+          );
+        }
+
+        // Resets the single "ปรับภาพ UHD" button back to enabled
+        syncActionButtons();
+      }
+
+      function handleSelectedFile(file) {
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showNotice('กรุณาเลือกไฟล์รูปภาพเท่านั้น (JPG, PNG หรือ WebP)', 'warning');
+          return;
+        }
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          loadImageElement(img, file.name);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          showNotice('ไม่สามารถเปิดไฟล์รูปนี้ได้ กรุณาลองเลือกไฟล์อื่น', 'error');
+        };
+        img.src = url;
+      }
+
+      /**
+       * Built-in Aurora Gemini mountain sample image (100% procedural canvas, zero network needed).
+       */
+      function loadBuiltInSample() {
+        const w = 260;
+        const h = 176;
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+
+        // Cosmic aurora sky matching icon palette
+        const sky = ctx.createLinearGradient(0, 0, w, h * 0.72);
+        sky.addColorStop(0, '#0f172a');
+        sky.addColorStop(0.35, '#4c1d95');
+        sky.addColorStop(0.7, '#db2777');
+        sky.addColorStop(1, '#0891b2');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        // Glowing aurora ribbon
+        const ribbon = ctx.createRadialGradient(85, 42, 6, 95, 48, 86);
+        ribbon.addColorStop(0, 'rgba(244, 114, 182, 0.75)');
+        ribbon.addColorStop(0.55, 'rgba(56, 189, 248, 0.35)');
+        ribbon.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = ribbon;
+        ctx.fillRect(0, 0, w, h * 0.8);
+
+        // Twinkling stars
+        ctx.fillStyle = '#ffffff';
+        for (let i = 0; i < 32; i++) {
+          ctx.globalAlpha = 0.35 + (i % 5) * 0.14;
+          ctx.fillRect((i * 47 + 13) % w, (i * 23 + 9) % 82, i % 5 === 0 ? 2 : 1, i % 5 === 0 ? 2 : 1);
+        }
+        ctx.globalAlpha = 1;
+
+        // 4-point Gemini rainbow star in sky
+        const gx = 196, gy = 48;
+        const glow = ctx.createRadialGradient(gx, gy, 3, gx, gy, 34);
+        glow.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+        glow.addColorStop(0.4, 'rgba(250, 204, 21, 0.45)');
+        glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(gx, gy, 34, 0, Math.PI * 2);
+        ctx.fill();
+
+        const sg = ctx.createLinearGradient(gx - 18, gy - 18, gx + 18, gy + 18);
+        sg.addColorStop(0, '#f43f5e');
+        sg.addColorStop(0.35, '#facc15');
+        sg.addColorStop(0.7, '#34d399');
+        sg.addColorStop(1, '#3b82f6');
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy - 20);
+        ctx.quadraticCurveTo(gx + 3, gy - 3, gx + 20, gy);
+        ctx.quadraticCurveTo(gx + 3, gy + 3, gx, gy + 20);
+        ctx.quadraticCurveTo(gx - 3, gy + 3, gx - 20, gy);
+        ctx.quadraticCurveTo(gx - 3, gy - 3, gx, gy - 20);
+        ctx.fill();
+
+        // Aurora mountain dunes
+        const m1 = ctx.createLinearGradient(0, 72, w, h);
+        m1.addColorStop(0, '#38bdf8');
+        m1.addColorStop(0.5, '#34d399');
+        m1.addColorStop(1, '#fb923c');
+        ctx.fillStyle = m1;
+        ctx.beginPath();
+        ctx.moveTo(0, 140);
+        ctx.quadraticCurveTo(56, 62, 118, 108);
+        ctx.quadraticCurveTo(182, 142, 260, 86);
+        ctx.lineTo(260, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+
+        const m2 = ctx.createLinearGradient(0, 112, w, h);
+        m2.addColorStop(0, '#1e3a8a');
+        m2.addColorStop(0.55, '#0f766e');
+        m2.addColorStop(1, '#0c0f2b');
+        ctx.fillStyle = m2;
+        ctx.beginPath();
+        ctx.moveTo(0, 148);
+        ctx.quadraticCurveTo(85, 114, 152, 134);
+        ctx.quadraticCurveTo(212, 154, 260, 126);
+        ctx.lineTo(260, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Sharp label to reveal edge sharpening clearly
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.fillText('GEMINI UHD', 12, 20);
+
+        loadImageElement(c, 'gemini-aurora-sample');
+      }
+
+      // =========================================================================
+      // 9. MAIN ENHANCEMENT PIPELINE & CANCELLATION
+      // =========================================================================
+      function cancelActiveJob(silent = false) {
+        state.jobId++;
+        if (state.activeAbort) {
+          try { state.activeAbort.abort(); } catch (_) {}
+          state.activeAbort = null;
+        }
+        stopElapsedClock();
+        if (state.isProcessing) {
+          state.isProcessing = false;
+          dom.processingOverlay.classList.add('hidden');
+          if (!silent) {
+            showNotice('ยกเลิกการประมวลผลเรียบร้อยแล้ว สามารถกดปรับภาพใหม่อีกครั้งได้', 'info');
+          }
+          syncActionButtons();
+        }
+      }
+
+      async function startEnhance(overrideForceBackend = null) {
+        if (!state.hasImage || state.isDone) return;
+        if (state.isProcessing && !overrideForceBackend) return;
+
+        if (overrideForceBackend) {
+          cancelActiveJob(true);
+        }
+
+        if (state.hardwareReady) {
+          await state.hardwareReady;
+        }
+
+        const jobId = ++state.jobId;
+        const abortCtrl = new AbortController();
+        state.activeAbort = abortCtrl;
+        state.isProcessing = true;
+        hideNotice();
+        syncActionButtons();
+
+        dom.processingOverlay.classList.remove('hidden');
+        setProgress(2, 'กำลังเตรียมระบบ AI...', 'ตรวจสอบเอนจินและไฟล์ไลบรารี');
+        const startTime = performance.now();
+        startElapsedClock(startTime);
+
+        const requestedBackend = overrideForceBackend || (state.enginePreference === 'wasm' ? 'wasm' : null);
+
+        try {
+          let engine = await getOrCreateSession(state.selectedModel, requestedBackend, jobId, abortCtrl.signal);
+          if (!engine || jobId !== state.jobId) return;
+
+          let raw4x = null;
+          try {
+            raw4x = await runTiledUpscale(engine, jobId);
+          } catch (inferErr) {
+            if (inferErr && inferErr.name === 'AbortError') throw inferErr;
+            if (engine.backend === 'webgpu' && jobId === state.jobId) {
+              console.warn('[Gemini UHD] WebGPU failed mid-run, switching to WASM:', inferErr);
+              showNotice('WebGPU เกิดข้อผิดพลาดขณะประมวลผล ระบบสลับไปใช้ WASM CPU สำรองให้อัตโนมัติ...', 'warning');
+              engine = await getOrCreateSession(state.selectedModel, 'wasm', jobId, abortCtrl.signal);
+              if (!engine || jobId !== state.jobId) return;
+              raw4x = await runTiledUpscale(engine, jobId);
+            } else {
+              throw inferErr;
+            }
+          }
+
+          if (!raw4x || jobId !== state.jobId) return;
+
+          setProgress(99, 'กำลังจัดเตรียมผลลัพธ์...', `กำลังเรนเดอร์ภาพ ${state.outputScale}×`);
+          await nextFrame();
+
+          state.raw4xCanvas = raw4x;
+          state.outputCanvas = buildFinalOutputCanvas(raw4x, state.outputScale);
+
+          const ac = dom.afterCanvas;
+          ac.width = state.outputCanvas.width;
+          ac.height = state.outputCanvas.height;
+          ac.getContext('2d').drawImage(state.outputCanvas, 0, 0);
+          ac.classList.remove('hidden');
+
+          // Activate interactive comparison UI
+          state.isProcessing = false;
+          state.isDone = true; // LOCKS single "ปรับภาพ UHD" button until image changes
+          stopElapsedClock();
+          state.activeAbort = null;
+
+          dom.processingOverlay.classList.add('hidden');
+          dom.beforeTag.classList.remove('hidden');
+          dom.afterTag.classList.remove('hidden');
+          dom.compareToolbar.classList.remove('hidden');
+          dom.compareHitArea.classList.remove('hidden');
+          dom.compareHint.classList.remove('hidden');
+          setCompareMode(state.compareMode);
+
+          const elapsedSec = ((performance.now() - startTime) / 1000).toFixed(2);
+          dom.afterTag.textContent = state.outputScale === 4 ? 'ปรับแล้ว 4× UHD' : 'ปรับแล้ว 2× HD';
+          refreshTargetBadge();
+          dom.statTime.textContent = `เสร็จใน ${elapsedSec} วินาที`;
+          dom.statCache.textContent = `${engine.backend.toUpperCase()} (${engine.precision.toUpperCase()})`;
+
+          showNotice(
+            `ปรับภาพสำเร็จ (${state.outputCanvas.width}×${state.outputCanvas.height} px) ใน ${elapsedSec} วินาที! เปรียบเทียบความคมหรือกดดาวน์โหลดได้เลย หากต้องการปรับภาพอื่นให้กด "เปลี่ยนรูป"`,
+            'success'
+          );
+
+          syncActionButtons();
+          updateExportSizeEstimate();
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          if (jobId !== state.jobId) return;
+          console.error('[Gemini UHD] Enhance error:', err);
+          stopElapsedClock();
+          state.activeAbort = null;
+          state.isProcessing = false;
+          state.isDone = false;
+          dom.processingOverlay.classList.add('hidden');
+          showNotice(
+            `เกิดข้อผิดพลาด: ${err.message || 'ไม่สามารถประมวลผลได้'} ลองสลับโหมดเป็น "บังคับ WASM CPU" หรือเปิดผ่าน Chrome บน HTTPS แล้วลองใหม่นะครับ`,
+            'error'
+          );
+          syncActionButtons();
+        }
+      }
+
+      // =========================================================================
+      // 10. INTERACTIVE COMPARISON (Unified Pointer Slider, Hold-Peek & Zoom)
+      // =========================================================================
+      function updateSliderUI(percent) {
+        const clamped = Math.max(0, Math.min(100, percent));
+        state.splitPercent = clamped;
+        dom.beforeCanvas.style.clipPath = `inset(0 ${100 - clamped}% 0 0)`;
+        dom.splitDivider.style.left = `${clamped}%`;
+        dom.splitHandle.setAttribute('aria-valuenow', String(Math.round(clamped)));
+      }
+
+      function setCompareMode(mode) {
+        state.compareMode = mode;
+        dom.compareToolbar.querySelectorAll('.cmode-btn').forEach((btn) => {
+          const active = btn.dataset.cmode === mode;
+          btn.className = active
+            ? 'cmode-btn px-2.5 py-1 rounded-full bg-white/18 text-white font-semibold transition'
+            : 'cmode-btn px-2.5 py-1 rounded-full text-slate-400 hover:text-white font-medium transition';
+        });
+
+        if (!state.isDone) return;
+        if (mode === 'hold') {
+          dom.splitDivider.classList.add('hidden');
+          dom.compareHitArea.style.cursor = 'pointer';
+          dom.beforeCanvas.style.clipPath = 'none';
+          dom.beforeCanvas.style.opacity = '0';
+          dom.beforeTag.classList.add('hidden');
+          dom.afterTag.classList.remove('hidden');
+          dom.compareHint.innerHTML = 'แตะค้างบนภาพเพื่อดู <span class="text-white font-medium">ต้นฉบับ</span> • ปล่อยนิ้วเพื่อกลับมาดูภาพ UHD';
+        } else {
+          dom.splitDivider.classList.remove('hidden');
+          dom.compareHitArea.style.cursor = 'ew-resize';
+          dom.beforeCanvas.style.opacity = '1';
+          dom.beforeTag.classList.remove('hidden');
+          dom.afterTag.classList.remove('hidden');
+          updateSliderUI(state.splitPercent);
+          dom.compareHint.innerHTML = 'ลากเส้นตรงกลางซ้าย–ขวาเพื่อเปรียบเทียบ • กด <span class="text-white font-medium">เปลี่ยนรูป</span> เพื่อปรับภาพใหม่';
+        }
+      }
+
+      function setSliderFromClientX(clientX) {
+        const rect = dom.compareStage.getBoundingClientRect();
+        if (!rect.width) return;
+        updateSliderUI(((clientX - rect.left) / rect.width) * 100);
+      }
+
+      function attachSliderPointerEvents() {
+        let dragging = false;
+
+        const onDown = (e) => {
+          if (!state.isDone) return;
+          if (state.compareMode === 'hold') {
+            dom.beforeCanvas.style.opacity = '1';
+            dom.beforeTag.classList.remove('hidden');
+            dom.afterTag.classList.add('hidden');
+            return;
+          }
+          dragging = true;
+          setSliderFromClientX(e.clientX);
+          if (dom.compareHitArea.setPointerCapture && e.pointerId !== undefined) {
+            try { dom.compareHitArea.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+        };
+
+        const onMove = (e) => {
+          if (!dragging || !state.isDone || state.compareMode !== 'split') return;
+          setSliderFromClientX(e.clientX);
+        };
+
+        const onUp = () => {
+          dragging = false;
+          if (state.isDone && state.compareMode === 'hold') {
+            dom.beforeCanvas.style.opacity = '0';
+            dom.beforeTag.classList.add('hidden');
+            dom.afterTag.classList.remove('hidden');
+          }
+        };
+
+        dom.compareHitArea.addEventListener('pointerdown', onDown);
+        dom.splitHandle.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          onDown(e);
+        });
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+
+        dom.splitHandle.addEventListener('keydown', (e) => {
+          if (!state.isDone || state.compareMode !== 'split') return;
+          if (e.key === 'ArrowLeft') { e.preventDefault(); updateSliderUI(state.splitPercent - 4); }
+          if (e.key === 'ArrowRight') { e.preventDefault(); updateSliderUI(state.splitPercent + 4); }
+        });
+      }
+
+      function applyZoom(zoomLevel) {
+        state.zoom = zoomLevel;
+        dom.zoomControls.querySelectorAll('.zoom-btn').forEach((btn) => {
+          const active = Number(btn.dataset.zoom) === zoomLevel;
+          btn.className = active
+            ? 'zoom-btn px-2 py-1 rounded-full bg-white/18 text-white font-semibold transition'
+            : 'zoom-btn px-2 py-1 rounded-full text-slate-400 hover:text-white font-medium transition';
+        });
+
+        if (zoomLevel > 1) {
+          dom.stageScroll.classList.remove('items-center', 'justify-center');
+        } else {
+          dom.stageScroll.classList.add('items-center', 'justify-center');
+        }
+        updateStageSizing();
+      }
+
+      // =========================================================================
+      // 11. EXPORT FORMAT (PNG / WebP / JPEG) & MOBILE SAFE DOWNLOAD
+      // =========================================================================
+      function getExportMimeAndExt() {
+        const mime = dom.formatSelect.value || 'image/png';
+        const map = {
+          'image/png': { ext: 'png', quality: undefined },
+          'image/webp': { ext: 'webp', quality: 0.92 },
+          'image/jpeg': { ext: 'jpg', quality: 0.93 }
+        };
+        return { mime, ...(map[mime] || map['image/png']) };
+      }
+
+      function makeExportCanvas(mime) {
+        if (mime !== 'image/jpeg' || !state.hasAlpha) return state.outputCanvas;
+        // Fill deep dark background instead of black-artifact when saving transparent PNG as JPEG
+        const flat = document.createElement('canvas');
+        flat.width = state.outputCanvas.width;
+        flat.height = state.outputCanvas.height;
+        const ctx = flat.getContext('2d');
+        ctx.fillStyle = '#070a20';
+        ctx.fillRect(0, 0, flat.width, flat.height);
+        ctx.drawImage(state.outputCanvas, 0, 0);
+        return flat;
+      }
+
+      function updateExportSizeEstimate() {
+        if (!state.outputCanvas || !state.isDone) return;
+        const { mime, quality } = getExportMimeAndExt();
+        dom.exportSizeText.textContent = 'กำลังคำนวณ...';
+        makeExportCanvas(mime).toBlob((blob) => {
+          if (!blob) {
+            dom.exportSizeText.textContent = '— MB';
+            return;
+          }
+          const kb = blob.size / 1024;
+          dom.exportSizeText.textContent = kb >= 1024
+            ? `~${(kb / 1024).toFixed(2)} MB`
+            : `~${Math.round(kb)} KB`;
+        }, mime, quality);
+      }
+
+      function downloadOutputImage() {
+        if (!state.outputCanvas || !state.isDone) return;
+        const { mime, ext, quality } = getExportMimeAndExt();
+        makeExportCanvas(mime).toBlob((blob) => {
+          if (!blob) {
+            showNotice('ไม่สามารถสร้างไฟล์ดาวน์โหลดได้ กรุณาลองอีกครั้ง', 'error');
+            return;
+          }
+          if (state.exportObjectUrl) URL.revokeObjectURL(state.exportObjectUrl);
+          const url = URL.createObjectURL(blob);
+          state.exportObjectUrl = url;
+
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `${state.fileName}-${state.outputScale}x-UHD.${ext}`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+
+          // On content:// Android WebViews, a.download is often silently ignored — open long-press modal fallback
+          if (IS_OPAQUE_LOCAL) {
+            dom.saveModalImg.src = url;
+            dom.saveModal.classList.remove('hidden');
+          }
+        }, mime, quality);
+      }
+
+      // =========================================================================
+      // 12. EVENT BINDINGS & BOOTSTRAP
+      // =========================================================================
+      function bindEvents() {
+        dom.noticeCloseBtn.addEventListener('click', hideNotice);
+
+        dom.emptyState.addEventListener('click', (e) => {
+          if (e.target.closest('#loadSampleLink')) return;
+          dom.fileInput.value = '';
+          dom.fileInput.click();
+        });
+
+        dom.changeImageBtn.addEventListener('click', () => {
+          if (state.isProcessing) return;
+          dom.fileInput.value = '';
+          dom.fileInput.click();
+        });
+
+        dom.fileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleSelectedFile(file);
+        });
+
+        dom.loadSampleLink.addEventListener('click', (e) => {
+          e.stopPropagation();
+          loadBuiltInSample();
+        });
+
+        // Drag & Drop across dropZone
+        let dragDepth = 0;
+        dom.dropZone.addEventListener('dragenter', (e) => {
+          e.preventDefault();
+          if (state.isProcessing) return;
+          dragDepth++;
+          dom.dragOverlay.classList.remove('hidden');
+        });
+        dom.dropZone.addEventListener('dragover', (e) => e.preventDefault());
+        dom.dropZone.addEventListener('dragleave', (e) => {
+          e.preventDefault();
+          dragDepth = Math.max(0, dragDepth - 1);
+          if (dragDepth === 0) dom.dragOverlay.classList.add('hidden');
+        });
+        dom.dropZone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dragDepth = 0;
+          dom.dragOverlay.classList.add('hidden');
+          if (state.isProcessing) return;
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) handleSelectedFile(file);
+        });
+
+        // Model selection
+        [dom.modelGeneralBtn, dom.modelAnimeBtn].forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (state.isProcessing || state.isDone) return;
+            state.selectedModel = btn.dataset.model;
+            syncActionButtons();
+          });
+        });
+
+        // Scale selection (2x / 4x)
+        [dom.scale2xBtn, dom.scale4xBtn].forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (state.isProcessing || state.isDone) return;
+            state.outputScale = Number(btn.dataset.scale);
+            refreshTargetBadge();
+            syncActionButtons();
+          });
+        });
+
+        // Engine preference toggle
+        [dom.engAutoBtn, dom.engWasmBtn].forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (state.isProcessing) return;
+            state.enginePreference = btn.dataset.eng;
+            syncActionButtons();
+            if (state.enginePreference === 'wasm') {
+              updateEngineUI('WASM CPU (เลือกเอง)', 'ประมวลผลผ่าน CPU โดยไม่ใช้ WebGPU', 'bg-sky-400');
+            } else if (state.webgpuSupported) {
+              updateEngineUI(
+                `WebGPU • ${state.shaderF16Supported ? 'FP16' : 'FP32'}`,
+                'เร่งความเร็วด้วย GPU (มี WASM สำรอง)',
+                'bg-emerald-400'
+              );
+            }
+          });
+        });
+
+        // Single Enhance button & processing overlay actions
+        dom.enhanceBtn.addEventListener('click', () => startEnhance(null));
+        dom.cancelJobBtn.addEventListener('click', () => cancelActiveJob(false));
+        dom.switchWasmNowBtn.addEventListener('click', () => {
+          showNotice('กำลังยกเลิก WebGPU และสลับไปใช้ WASM CPU แทน...', 'warning');
+          startEnhance('wasm');
+        });
+
+        // Compare mode & zoom
+        dom.compareToolbar.querySelectorAll('.cmode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => setCompareMode(btn.dataset.cmode));
+        });
+        dom.zoomControls.querySelectorAll('.zoom-btn').forEach((btn) => {
+          btn.addEventListener('click', () => applyZoom(Number(btn.dataset.zoom)));
+        });
+
+        // Export & Cache & Modal
+        dom.formatSelect.addEventListener('change', updateExportSizeEstimate);
+        dom.downloadBtn.addEventListener('click', downloadOutputImage);
+        dom.clearCacheBtn.addEventListener('click', clearAllCaches);
+        dom.closeSaveModalBtn.addEventListener('click', () => dom.saveModal.classList.add('hidden'));
+        dom.saveModal.addEventListener('click', (e) => {
+          if (e.target === dom.saveModal) dom.saveModal.classList.add('hidden');
+        });
+
+        window.addEventListener('resize', () => {
+          state.isMobile = window.matchMedia('(max-width: 768px)').matches;
+          if (state.hasImage) updateStageSizing();
+        });
+
+        attachSliderPointerEvents();
+      }
+
+      window.addEventListener('load', () => {
+        bindEvents();
+        syncActionButtons();
+        state.hardwareReady = detectHardware();
+      });
+    })();
+  </script>
+</body>
+</html>
