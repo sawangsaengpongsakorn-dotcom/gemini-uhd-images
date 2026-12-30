@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#070a20">
-  <title>Gemini UHD Images • Multi-Engine</title>
+  <title>Gemini UHD Images</title>
 
   <!-- Inline SVG Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f43f5e'/%3E%3Cstop offset='35%25' stop-color='%23facc15'/%3E%3Cstop offset='70%25' stop-color='%2334d399'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b102d'/%3E%3Cpath d='M32 10 C34 24 40 30 54 32 C40 34 34 40 32 54 C30 40 24 34 10 32 C24 30 30 24 32 10Z' fill='url(%23g)'/%3E%3C/svg%3E">
@@ -251,6 +251,8 @@
       animation: fadeSlide 0.24s ease-out forwards;
     }
 
+    body.is-processing #compareStage { min-height: 260px !important; }
+
     #beforeCanvas {
       will-change: clip-path, opacity;
     }
@@ -354,17 +356,12 @@
             Gemini UHD Images
           </h1>
           <p class="text-[11px] sm:text-xs text-slate-300/80 leading-snug truncate">
-            16 โหมดเอนจิน • Web Worker ไม่ค้างจอ + Cached Shader + AI Real-ESRGAN
+            ขยายภาพอนิเมะด้วย WASM Multi-T
           </p>
         </div>
       </div>
 
-      <!-- Live Hardware / Network Pill -->
-      <div id="enginePill" class="shrink-0 inline-flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1.5 text-[10px] sm:text-xs font-semibold bg-white/[0.06] border border-white/15 text-slate-200 whitespace-nowrap">
-        <span id="engineDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
-        <span id="engineLabel">กำลังตรวจจับ...</span>
-      </div>
-    </header>
+      </header>
 
     <!-- Notification Banner -->
     <div id="noticeBanner" class="hidden w-full rounded-2xl px-3.5 sm:px-4 py-2.5 sm:py-3 border flex items-start gap-2.5 text-xs sm:text-sm fade-slide" role="status" aria-live="polite">
@@ -393,6 +390,17 @@
           </div>
         </div>
 
+        <!-- Upload progress -->
+        <div id="uploadBox" class="hidden mb-2 rounded-xl border border-cyan-300/30 bg-cyan-500/10 px-3 py-2.5" role="status">
+          <div class="flex justify-between gap-2 text-xs text-slate-200 tabular-nums mb-1.5">
+            <span id="uploadText">กำลังอัปโหลดรูป...</span>
+            <span id="uploadPercent" class="font-bold text-cyan-200">0%</span>
+          </div>
+          <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+            <div id="uploadBar" class="h-full bg-cyan-300" style="width:0%"></div>
+          </div>
+        </div>
+
         <!-- Empty State -->
         <div
           id="emptyState"
@@ -413,7 +421,7 @@
             แตะเพื่อเลือกรูป หรือลากไฟล์มาวาง
           </h2>
           <p class="text-xs sm:text-sm text-slate-300/80 max-w-md leading-relaxed mb-4">
-            รองรับ <span class="text-white font-medium">JPG, PNG, WebP</span> เลือกได้ทั้ง <span class="text-emerald-300 font-semibold">โหมด 0 MB ออฟไลน์</span> (ไวสุด ไม่เปลืองเน็ต) และ <span class="text-cyan-300 font-semibold">AI Real-ESRGAN</span>
+            รองรับ <span class="text-white font-medium">JPG, PNG, WebP</span> ขยาย 2× หรือ 4× ด้วย AI บนเครื่อง
           </p>
 
           <button
@@ -431,29 +439,15 @@
         <!-- Loaded Image Viewer -->
         <div id="viewerWrapper" class="hidden w-full flex flex-col gap-2">
 
-          <!-- Resolution Badges & Compare Controls -->
-          <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
-            <div class="flex items-center flex-wrap gap-1.5 text-[11px] sm:text-xs">
-              <span id="viewerResBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/12 text-slate-200 font-medium tabular-nums">
-                — × —
-              </span>
-              <span class="text-slate-500 font-bold">→</span>
-              <span id="viewerTargetBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gradient-to-r from-cyan-500/15 via-violet-500/15 to-pink-500/15 border border-cyan-300/30 text-cyan-100 font-semibold tabular-nums">
-                4× UHD
-              </span>
-            </div>
-
+          <!-- Compare controls -->
+          <div class="flex justify-center">
             <!-- Post-enhance view mode & zoom pills -->
             <div id="compareToolbar" class="hidden flex items-center gap-1.5 flex-wrap">
               <div class="inline-flex items-center rounded-full bg-white/[0.06] border border-white/12 p-0.5 text-[10px] sm:text-[11px]">
                 <button type="button" data-cmode="split" class="cmode-btn px-2.5 py-1 rounded-full bg-white/15 text-white font-semibold transition">สไลด์</button>
                 <button type="button" data-cmode="hold" class="cmode-btn px-2.5 py-1 rounded-full text-slate-400 hover:text-white font-medium transition">กดค้างเทียบ</button>
               </div>
-              <div id="zoomControls" class="inline-flex items-center rounded-full bg-white/[0.06] border border-white/12 p-0.5 text-[10px] sm:text-[11px]">
-                <button type="button" data-zoom="1" class="zoom-btn px-2 py-1 rounded-full bg-white/15 text-white font-semibold transition">1×</button>
-                <button type="button" data-zoom="2" class="zoom-btn px-2 py-1 rounded-full text-slate-400 hover:text-white font-medium transition">2×</button>
-                <button type="button" data-zoom="4" class="zoom-btn px-2 py-1 rounded-full text-slate-400 hover:text-white font-medium transition">4×</button>
-              </div>
+              
             </div>
           </div>
 
@@ -533,20 +527,8 @@
                     >
                       ยกเลิกการทำงาน
                     </button>
-                    <button
-                      type="button"
-                      id="switchZeroDataNowBtn"
-                      class="hidden px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold text-emerald-200 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 transition active:scale-95"
-                    >
-                      สลับใช้ Anime4K 0 MB ทันที
-                    </button>
-                    <button
-                      type="button"
-                      id="switchWasmNowBtn"
-                      class="hidden px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 transition active:scale-95"
-                    >
-                      สลับใช้ WASM Worker แทน
-                    </button>
+                    
+                    
                   </div>
                 </div>
               </div>
@@ -562,109 +544,23 @@
       <!-- Studio Control Deck -->
       <div class="w-full border-t border-white/10 bg-[#070a22]/80 px-3.5 sm:px-5 py-3.5 sm:py-4 flex flex-col gap-3">
 
-        <!-- 1. ENGINE MODE SELECTOR (16 Modes in 3 Smart Categories) -->
-        <div class="flex flex-col gap-2 rounded-2xl bg-white/[0.025] border border-white/[0.09] p-2.5 sm:p-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-200">
-              <svg class="w-3.5 h-3.5 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        <!-- WASM Multi-T -->
+          <button
+            type="button"
+            id="enhanceBtn"
+            disabled
+            class="gem-cta flex-1 min-h-[52px] px-5 py-3 rounded-2xl font-bold text-sm sm:text-base tracking-wide text-white flex items-center justify-center gap-2"
+          >
+            <span id="enhanceBtnIcon" class="shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 1.5C12.4 6.8 17.2 11.6 22.5 12C17.2 12.4 12.4 17.2 12 22.5C11.6 17.2 6.8 12.4 1.5 12C6.8 11.6 11.6 6.8 12 1.5Z"/>
               </svg>
-              <span>เลือกโหมดเอนจิน (16 โหมด)</span>
-            </div>
-            <span id="activeEngineBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30">
-              0 MB • ไม่กินเน็ต
             </span>
-          </div>
+            <span id="enhanceBtnLabel">WASM Multi-T</span>
+          </button>
 
-          <!-- Category Tabs -->
-          <div class="grid grid-cols-3 gap-1 rounded-xl bg-black/30 border border-white/10 p-1" role="tablist" aria-label="หมวดหมู่เอนจิน">
-            <button type="button" data-ecat="local" class="ecat-tab px-1.5 sm:px-2.5 py-2 rounded-lg text-[10px] sm:text-xs font-semibold transition text-center leading-tight">
-              ⚡ ไม่กินเน็ต<br class="sm:hidden"> <span class="text-emerald-300 font-bold">(0 MB)</span>
-            </button>
-            <button type="button" data-ecat="ai" class="ecat-tab px-1.5 sm:px-2.5 py-2 rounded-lg text-[10px] sm:text-xs font-medium transition text-center leading-tight">
-              🤖 AI เครื่อง<br class="sm:hidden"> <span class="text-sky-300 font-normal">(ONNX)</span>
-            </button>
-            <button type="button" data-ecat="remote" class="ecat-tab px-1.5 sm:px-2.5 py-2 rounded-lg text-[10px] sm:text-xs font-medium transition text-center leading-tight">
-              🌐 เน็ตตัวเอง<br class="sm:hidden"> <span class="text-fuchsia-300 font-normal">(API)</span>
-            </button>
-          </div>
-
-          <!-- Engine Cards Grid -->
-          <div id="engineGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-2"></div>
-
-          <!-- Selected Engine Description Bar -->
-          <div id="engineDescBar" class="rounded-xl bg-white/[0.03] border border-white/[0.07] px-2.5 py-2 flex items-start gap-2 text-[11px] text-slate-300 leading-relaxed">
-            <span id="engineDescIcon" class="shrink-0 text-sm leading-none mt-0.5">⚡</span>
-            <div class="min-w-0 flex-1">
-              <span id="engineDescTitle" class="font-semibold text-white">Anime4K Pro</span>
-              <span class="text-slate-500 mx-1">•</span>
-              <span id="engineDescText">เร่งเส้นการ์ตูน/อนิเมะด้วยการ์ดจอ WebGL โหลด 0 MB ไวมาก เหมาะกับเน็ตมือถือและออฟไลน์</span>
-            </div>
-          </div>
-
-          <!-- Custom API / Local Server Panel -->
-          <div id="customApiPanel" class="hidden rounded-xl bg-fuchsia-950/25 border border-fuchsia-400/25 p-3 flex flex-col gap-2.5 fade-slide">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold text-fuchsia-200">ตั้งค่าเซิร์ฟเวอร์ / API ส่วนตัว</span>
-              <span class="text-[10px] text-slate-400">ส่งภาพไปให้คอม/Termux/Cloud ช่วยคิด</span>
-            </div>
-
-            <div class="flex flex-col gap-1">
-              <label for="apiUrlInput" class="text-[10px] text-slate-300">Endpoint URL (ต้องเปิด CORS ด้วย)</label>
-              <input
-                id="apiUrlInput"
-                type="url"
-                placeholder="https://xxxx.trycloudflare.com/upscale"
-                class="w-full rounded-lg bg-cosmic/90 border border-white/15 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-fuchsia-400"
-              >
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div class="flex flex-col gap-1">
-                <label for="apiModeSelect" class="text-[10px] text-slate-300">รูปแบบข้อมูลที่ส่ง</label>
-                <select id="apiModeSelect" class="w-full rounded-lg bg-cosmic/90 border border-white/15 px-2.5 py-2 text-xs text-white focus:outline-none focus:border-fuchsia-400">
-                  <option value="multipart">Multipart Form (image, model, scale)</option>
-                  <option value="json">JSON Base64 (image, model, scale)</option>
-                </select>
-              </div>
-              <div class="flex flex-col gap-1">
-                <label for="apiTokenInput" class="text-[10px] text-slate-300">Bearer Token / API Key (ไม่บังคับ)</label>
-                <input
-                  id="apiTokenInput"
-                  type="password"
-                  placeholder="เว้นว่างได้หากไม่ใช้"
-                  autocomplete="off"
-                  class="w-full rounded-lg bg-cosmic/90 border border-white/15 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-fuchsia-400"
-                >
-              </div>
-            </div>
-
-            <p class="text-[10px] text-slate-400 leading-relaxed">
-              💡 รองรับการตอบกลับเป็นไฟล์ภาพโดยตรง (<code class="text-fuchsia-200">image/*</code>) หรือ JSON ที่มีฟิลด์ <code class="text-fuchsia-200">image</code> (data URL หรือ URL รูปภาพ) • ถ้าเปิดเว็บผ่าน GitHub Pages (HTTPS) ต้องใช้เซิร์ฟเวอร์ที่เป็น HTTPS (เช่น Cloudflare Tunnel / ngrok)
-            </p>
-          </div>
-        </div>
-
-        <!-- 2. MODEL & SCALE SELECTORS -->
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3">
-          <div class="sm:col-span-7 flex flex-col gap-1.5">
-            <span class="text-[11px] font-medium text-slate-400 px-0.5 flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
-              </svg>
-              <span id="modelGroupLabel">สไตล์การปรับภาพ / โมเดล Real-ESRGAN</span>
-            </span>
-            <div class="inline-flex w-full rounded-xl bg-white/[0.04] border border-white/10 p-1 gap-1" role="radiogroup" aria-label="เลือกโหมดภาพ">
-              <button type="button" id="modelGeneralBtn" data-model="general" class="model-opt flex-1 px-2.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold min-h-[38px] transition">
-                ภาพถ่ายทั่วไป
-              </button>
-              <button type="button" id="modelAnimeBtn" data-model="anime" class="model-opt flex-1 px-2.5 py-2 rounded-lg text-[11px] sm:text-xs font-medium min-h-[38px] transition">
-                อนิเมะ / ลายเส้น
-              </button>
-            </div>
-          </div>
-
-          <div class="sm:col-span-5 flex flex-col gap-1.5">
+        <!-- Scale -->
+        <div class="flex flex-col gap-1.5">
             <span class="text-[11px] font-medium text-slate-400 px-0.5 flex items-center gap-1.5">
               <svg class="w-3.5 h-3.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
@@ -680,93 +576,8 @@
               </button>
             </div>
           </div>
-        </div>
 
-        <!-- 3. COLLAPSIBLE ADVANCED TUNING -->
-        <div class="rounded-xl bg-white/[0.025] border border-white/[0.07] overflow-hidden">
-          <button
-            type="button"
-            id="toggleTuneBtn"
-            aria-expanded="false"
-            class="w-full px-3 py-2 flex items-center justify-between text-[11px] font-semibold text-slate-300 hover:text-white hover:bg-white/[0.03] transition"
-          >
-            <span class="flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                <circle cx="12" cy="12" r="3"/>
-              </svg>
-              <span>ตั้งค่าจูนเครื่อง (ความคม / ขนาดบล็อก Tile / ขนาดภาพ)</span>
-            </span>
-            <svg id="tuneChevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-            </svg>
-          </button>
-
-          <div id="tunePanel" class="hidden border-t border-white/[0.06] px-3 py-3 flex flex-col gap-3 fade-slide">
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center justify-between text-[11px]">
-                <label for="sharpnessRange" class="text-slate-300 font-medium">ระดับความคม / เส้น (โหมด 0 MB Shader &amp; CPU)</label>
-                <span id="sharpnessVal" class="font-bold text-cyan-200 tabular-nums">70%</span>
-              </div>
-              <input id="sharpnessRange" type="range" min="10" max="100" step="5" value="70" class="gem-range w-full">
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div class="flex flex-col gap-1">
-                <label for="tileSizeSelect" class="text-[11px] text-slate-300 font-medium">ขนาดบล็อก Tile (สำหรับโหมด AI • แนะนำ 128–192)</label>
-                <select id="tileSizeSelect" class="rounded-lg bg-cosmic/90 border border-white/15 px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
-                  <option value="0">อัตโนมัติ (แนะนำ • สมดุลสุด)</option>
-                  <option value="64">64 px (ประหยัดแรมสุด • ช้ากว่าเพราะขอบซ้อน)</option>
-                  <option value="96">96 px (มือถือแรมน้อย)</option>
-                  <option value="128">128 px (มาตรฐาน CPU)</option>
-                  <option value="192">192 px (มาตรฐาน GPU มือถือ)</option>
-                  <option value="256">256 px (ไวสุด • ใช้แรมเยอะ)</option>
-                </select>
-              </div>
-
-              <div class="flex flex-col gap-1">
-                <label for="maxSideSelect" class="text-[11px] text-slate-300 font-medium">จำกัดขนาดภาพต้นทางก่อนขยาย</label>
-                <select id="maxSideSelect" class="rounded-lg bg-cosmic/90 border border-white/15 px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
-                  <option value="0">อัตโนมัติตามโหมดเอนจิน</option>
-                  <option value="384">384 px (ไวสุดสำหรับ CPU)</option>
-                  <option value="512">512 px (ปลอดภัยมือถือ)</option>
-                  <option value="768">768 px (สมดุลชัด)</option>
-                  <option value="1024">1024 px (คมสูง • GPU)</option>
-                  <option value="1440">1440 px (สำหรับโหมด 0 MB)</option>
-                  <option value="2048">2048 px (สูงสุด • ระวังแรมเต็ม)</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4. PRIMARY ACTION ROW -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <button
-            type="button"
-            id="enhanceBtn"
-            disabled
-            class="gem-cta flex-1 min-h-[52px] px-5 py-3 rounded-2xl font-bold text-sm sm:text-base tracking-wide text-white flex items-center justify-center gap-2"
-          >
-            <span id="enhanceBtnIcon" class="shrink-0">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 1.5C12.4 6.8 17.2 11.6 22.5 12C17.2 12.4 12.4 17.2 12 22.5C11.6 17.2 6.8 12.4 1.5 12C6.8 11.6 11.6 6.8 12 1.5Z"/>
-              </svg>
-            </span>
-            <span id="enhanceBtnLabel">ปรับภาพ UHD</span>
-          </button>
-
-          <button
-            type="button"
-            id="changeImageBtn"
-            class="sm:shrink-0 min-h-[50px] px-4 sm:px-5 rounded-2xl font-semibold text-xs sm:text-sm text-slate-100 bg-white/[0.07] hover:bg-white/[0.13] border border-white/15 flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed"
-          >
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-            </svg>
-            <span>เปลี่ยนรูป</span>
-          </button>
-        </div>
+        <button type="button" id="changeImageBtn" class="min-h-[50px] px-5 rounded-2xl font-semibold text-sm text-slate-100 bg-white/[0.07] hover:bg-white/[0.13] border border-white/15 flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-45">เปลี่ยนรูป</button>
 
         <!-- Export Bar -->
         <div id="exportBar" class="hidden flex flex-wrap items-center justify-between gap-2.5 rounded-2xl bg-emerald-500/[0.08] border border-emerald-400/25 px-3.5 py-2.5 fade-slide">
@@ -781,17 +592,7 @@
           </div>
 
           <div class="flex items-center gap-2 flex-1 sm:flex-initial">
-            <button
-              type="button"
-              id="shareBtn"
-              class="hidden min-h-[40px] px-3 py-2 rounded-xl font-semibold text-xs text-cyan-100 bg-white/10 hover:bg-white/18 border border-white/15 flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
-              aria-label="แชร์รูปภาพ"
-            >
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
-              </svg>
-              <span>แชร์</span>
-            </button>
+            
 
             <button
               type="button"
@@ -808,38 +609,14 @@
       </div>
     </main>
 
-    <!-- Compact Telemetry & Status Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-      <div class="gem-glass rounded-2xl p-3.5">
-        <p class="text-[10px] uppercase tracking-wider text-slate-400 mb-0.5">เอนจิน &amp; สภาพเน็ต</p>
-        <p id="statEngine" class="text-xs sm:text-sm font-bold text-white truncate">กำลังตรวจจับ...</p>
-        <p id="statEngineSub" class="text-[11px] text-slate-400 mt-0.5 truncate">ตรวจจับ WebGL / WebGPU / Worker</p>
+    <!-- Time & model cache -->
+    <section class="gem-glass rounded-2xl p-3.5 flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <p class="text-[10px] text-slate-400 mb-0.5">เวลา &amp; แคชโมเดล</p>
+        <p id="statTime" class="text-sm font-bold text-white truncate">พร้อมทำงาน</p>
+        <p id="statCache" class="text-[11px] text-slate-400 mt-0.5 truncate">ยังไม่มีโมเดลในแคช</p>
       </div>
-
-      <div class="gem-glass rounded-2xl p-3.5">
-        <p class="text-[10px] uppercase tracking-wider text-slate-400 mb-0.5">ความละเอียดภาพ</p>
-        <p id="statRes" class="text-xs sm:text-sm font-bold text-white truncate">ยังไม่ได้เลือกรูป</p>
-        <p id="statResSub" class="text-[11px] text-slate-400 mt-0.5 truncate">เลือกภาพเพื่อคำนวณขนาด UHD</p>
-      </div>
-
-      <div class="gem-glass rounded-2xl p-3.5 flex items-start justify-between gap-2">
-        <div class="min-w-0">
-          <p class="text-[10px] uppercase tracking-wider text-slate-400 mb-0.5">เวลา &amp; แคชโมเดล</p>
-          <p id="statTime" class="text-xs sm:text-sm font-bold text-white truncate">พร้อมทำงาน</p>
-          <p id="statCache" class="text-[11px] text-slate-400 mt-0.5 truncate">โหมด 0 MB ไม่ต้องโหลดแคช</p>
-        </div>
-        <button
-          id="clearCacheBtn"
-          type="button"
-          title="ล้างแคชโมเดล"
-          class="shrink-0 p-2 rounded-xl text-slate-400 hover:text-rose-200 hover:bg-rose-500/15 border border-transparent hover:border-rose-400/25 transition"
-          aria-label="ล้างแคชโมเดล"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-          </svg>
-        </button>
-      </div>
+      <button id="clearCacheBtn" type="button" class="shrink-0 px-3 py-2 rounded-xl text-xs text-slate-300 border border-white/15" aria-label="ล้างแคชโมเดล">ล้างแคช</button>
     </section>
 
     <!-- Save Fallback Modal for Android WebViews -->
@@ -864,290 +641,11 @@
 
     <!-- Footer -->
     <footer class="text-center text-[11px] text-slate-400/80 pb-4 leading-relaxed">
-      รองรับ Cached WebGL Shader (Anime4K / FSR 1.0 / SGSR / Photo Restore), Web Worker CPU (Lanczos-3 / EPX / WASM AI), WebGPU และ Custom API ส่วนตัว • ภาพประมวลผลบนอุปกรณ์ 100% ยกเว้นโหมด Custom API
+      ภาพประมวลผลบนอุปกรณ์ของคุณ 100%
     </footer>
   </div>
 
-  <!-- ========================================================================= -->
-  <!-- INLINE WORKER #1: CPU Pixel Worker (Lanczos-3, EPX/Scale2x, Alpha Bleed)  -->
-  <!-- Runs 100% off the main thread so buttons & animations stay at 60 FPS!     -->
-  <!-- ========================================================================= -->
-  <script type="text/plain" id="cpuWorkerSrc">
-    'use strict';
-
-    function sinc(x) {
-      if (Math.abs(x) < 1e-8) return 1;
-      const px = Math.PI * x;
-      return Math.sin(px) / px;
-    }
-
-    function lanczosKernel(x, a) {
-      if (Math.abs(x) >= a) return 0;
-      return sinc(x) * sinc(x / a);
-    }
-
-    function precomputeLanczosWeights(srcLen, dstLen, a) {
-      const scale = srcLen / dstLen;
-      const support = a * Math.max(1, scale);
-      const rows = new Array(dstLen);
-      for (let i = 0; i < dstLen; i++) {
-        const center = (i + 0.5) * scale - 0.5;
-        const left = Math.max(0, Math.floor(center - support));
-        const right = Math.min(srcLen - 1, Math.ceil(center + support));
-        const idx = [];
-        const w = [];
-        let sum = 0;
-        for (let j = left; j <= right; j++) {
-          const val = lanczosKernel((j - center) / Math.max(1, scale), a);
-          if (val !== 0) {
-            idx.push(j);
-            w.push(val);
-            sum += val;
-          }
-        }
-        const inv = sum !== 0 ? 1 / sum : 1;
-        for (let k = 0; k < w.length; k++) w[k] *= inv;
-        rows[i] = { idx, w };
-      }
-      return rows;
-    }
-
-    function bleedTransparentPixels(rgba, width, height, passes) {
-      const out = new Uint8ClampedArray(rgba);
-      for (let p = 0; p < passes; p++) {
-        const src = new Uint8ClampedArray(out);
-        let changed = false;
-        for (let y = 0; y < height; y++) {
-          const row = y * width;
-          const y0 = y > 0 ? y - 1 : 0;
-          const y1 = y < height - 1 ? y + 1 : height - 1;
-          for (let x = 0; x < width; x++) {
-            const idx = (row + x) * 4;
-            if (src[idx + 3] > 0) continue;
-            let r = 0, g = 0, b = 0, count = 0;
-            const x0 = x > 0 ? x - 1 : 0;
-            const x1 = x < width - 1 ? x + 1 : width - 1;
-            for (let ny = y0; ny <= y1; ny++) {
-              const nRow = ny * width;
-              for (let nx = x0; nx <= x1; nx++) {
-                const nIdx = (nRow + nx) * 4;
-                if (src[nIdx + 3] > 0) {
-                  r += src[nIdx];
-                  g += src[nIdx + 1];
-                  b += src[nIdx + 2];
-                  count++;
-                }
-              }
-            }
-            if (count > 0) {
-              out[idx] = (r / count) | 0;
-              out[idx + 1] = (g / count) | 0;
-              out[idx + 2] = (b / count) | 0;
-              out[idx + 3] = 255;
-              changed = true;
-            }
-          }
-        }
-        if (!changed) break;
-      }
-      return out;
-    }
-
-    function runLanczos3(srcPx, srcW, srcH, scale, strength01, jobId) {
-      const dstW = srcW * scale;
-      const dstH = srcH * scale;
-      let lastPost = 0;
-      const post = (pct, title, detail, force) => {
-        const now = performance.now();
-        if (force || now - lastPost > 100) {
-          lastPost = now;
-          self.postMessage({ type: 'progress', jobId, percent: pct, title, detail });
-        }
-      };
-
-      post(10, 'Lanczos-3 • คำนวณค่าน้ำหนัก...', '0 MB • CPU Worker (ไม่ค้างจอ)', true);
-      const wx = precomputeLanczosWeights(srcW, dstW, 3);
-      const wy = precomputeLanczosWeights(srcH, dstH, 3);
-
-      const horiz = new Float32Array(dstW * srcH * 4);
-      for (let y = 0; y < srcH; y++) {
-        if ((y & 31) === 0) {
-          post(12 + (y / srcH) * 34, 'Lanczos-3 • แนวนอน (Worker)...', 'แถว ' + (y + 1) + ' / ' + srcH, false);
-        }
-        const sRow = y * srcW * 4;
-        const dRow = y * dstW * 4;
-        for (let x = 0; x < dstW; x++) {
-          const item = wx[x];
-          const idx = item.idx;
-          const w = item.w;
-          let r = 0, g = 0, b = 0, a = 0;
-          for (let k = 0; k < idx.length; k++) {
-            const si = sRow + idx[k] * 4;
-            const wk = w[k];
-            r += srcPx[si] * wk;
-            g += srcPx[si + 1] * wk;
-            b += srcPx[si + 2] * wk;
-            a += srcPx[si + 3] * wk;
-          }
-          const di = dRow + x * 4;
-          horiz[di] = r;
-          horiz[di + 1] = g;
-          horiz[di + 2] = b;
-          horiz[di + 3] = a;
-        }
-      }
-
-      const outPx = new Uint8ClampedArray(dstW * dstH * 4);
-      for (let y = 0; y < dstH; y++) {
-        if ((y & 31) === 0) {
-          post(46 + (y / dstH) * 34, 'Lanczos-3 • แนวตั้ง (Worker)...', 'แถว ' + (y + 1) + ' / ' + dstH, false);
-        }
-        const item = wy[y];
-        const idx = item.idx;
-        const w = item.w;
-        const dRow = y * dstW * 4;
-        for (let x = 0; x < dstW; x++) {
-          let r = 0, g = 0, b = 0, a = 0;
-          for (let k = 0; k < idx.length; k++) {
-            const si = (idx[k] * dstW + x) * 4;
-            const wk = w[k];
-            r += horiz[si] * wk;
-            g += horiz[si + 1] * wk;
-            b += horiz[si + 2] * wk;
-            a += horiz[si + 3] * wk;
-          }
-          const di = dRow + x * 4;
-          outPx[di] = r < 0 ? 0 : r > 255 ? 255 : (r + 0.5) | 0;
-          outPx[di + 1] = g < 0 ? 0 : g > 255 ? 255 : (g + 0.5) | 0;
-          outPx[di + 2] = b < 0 ? 0 : b > 255 ? 255 : (b + 0.5) | 0;
-          outPx[di + 3] = a < 0 ? 0 : a > 255 ? 255 : (a + 0.5) | 0;
-        }
-      }
-
-      const amount = strength01 * 0.65;
-      if (amount > 0.05) {
-        const copy = new Uint8ClampedArray(outPx);
-        const stride = dstW * 4;
-        const threshold = 4;
-        for (let y = 1; y < dstH - 1; y++) {
-          if ((y & 63) === 0) {
-            post(81 + (y / dstH) * 16, 'Lanczos-3 • เสริมความคมขอบภาพ...', '0 MB • Smart Unsharp (Worker)', false);
-          }
-          const row = y * stride;
-          for (let x = 1; x < dstW - 1; x++) {
-            const i = row + x * 4;
-            for (let c = 0; c < 3; c++) {
-              const v0 = copy[i + c];
-              const blur = (copy[i - stride + c] + copy[i + stride + c] + copy[i - 4 + c] + copy[i + 4 + c]) * 0.25;
-              const diff = v0 - blur;
-              if (diff > threshold || diff < -threshold) {
-                const v = v0 + diff * amount;
-                outPx[i + c] = v < 0 ? 0 : v > 255 ? 255 : (v + 0.5) | 0;
-              }
-            }
-          }
-        }
-      }
-
-      return { buffer: outPx.buffer, width: dstW, height: dstH };
-    }
-
-    function runEpxPass(srcPx, srcW, srcH, tol, jobId, pStart, pSpan) {
-      const dstW = srcW * 2;
-      const dstH = srcH * 2;
-      const dstPx = new Uint8ClampedArray(dstW * dstH * 4);
-      const tol2 = tol * tol * 3;
-      let lastPost = 0;
-
-      const eq = (i1, i2) => {
-        const dr = srcPx[i1] - srcPx[i2];
-        const dg = srcPx[i1 + 1] - srcPx[i2 + 1];
-        const db = srcPx[i1 + 2] - srcPx[i2 + 2];
-        const da = srcPx[i1 + 3] - srcPx[i2 + 3];
-        return (dr * dr + dg * dg + db * db + da * da) <= tol2;
-      };
-
-      for (let y = 0; y < srcH; y++) {
-        if ((y & 63) === 0) {
-          const now = performance.now();
-          if (now - lastPost > 100) {
-            lastPost = now;
-            self.postMessage({
-              type: 'progress',
-              jobId,
-              percent: pStart + (y / srcH) * pSpan,
-              title: 'EPX / Scale2x • ขยายพิกเซล (Worker)...',
-              detail: 'แถว ' + (y + 1) + ' / ' + srcH
-            });
-          }
-        }
-        const yU = y > 0 ? y - 1 : 0;
-        const yD = y < srcH - 1 ? y + 1 : srcH - 1;
-        const rMid = y * srcW;
-        const rUp = yU * srcW;
-        const rDn = yD * srcW;
-        const dRow0 = (y * 2 * dstW) * 4;
-        const dRow1 = ((y * 2 + 1) * dstW) * 4;
-
-        for (let x = 0; x < srcW; x++) {
-          const xL = x > 0 ? x - 1 : 0;
-          const xR = x < srcW - 1 ? x + 1 : srcW - 1;
-          const p = (rMid + x) * 4;
-          const a = (rUp + x) * 4;
-          const b = (rMid + xR) * 4;
-          const c = (rMid + xL) * 4;
-          const d = (rDn + x) * 4;
-
-          const ca = eq(c, a);
-          const cd = eq(c, d);
-          const ab = eq(a, b);
-          const bd = eq(b, d);
-
-          const p1 = (ca && !cd && !ab) ? a : p;
-          const p2 = (ab && !ca && !bd) ? b : p;
-          const p3 = (cd && !bd && !ca) ? c : p;
-          const p4 = (bd && !ab && !cd) ? d : p;
-
-          const o0 = dRow0 + x * 8;
-          const o1 = dRow1 + x * 8;
-
-          dstPx[o0] = srcPx[p1]; dstPx[o0 + 1] = srcPx[p1 + 1]; dstPx[o0 + 2] = srcPx[p1 + 2]; dstPx[o0 + 3] = srcPx[p1 + 3];
-          dstPx[o0 + 4] = srcPx[p2]; dstPx[o0 + 5] = srcPx[p2 + 1]; dstPx[o0 + 6] = srcPx[p2 + 2]; dstPx[o0 + 7] = srcPx[p2 + 3];
-          dstPx[o1] = srcPx[p3]; dstPx[o1 + 1] = srcPx[p3 + 1]; dstPx[o1 + 2] = srcPx[p3 + 2]; dstPx[o1 + 3] = srcPx[p3 + 3];
-          dstPx[o1 + 4] = srcPx[p4]; dstPx[o1 + 5] = srcPx[p4 + 1]; dstPx[o1 + 6] = srcPx[p4 + 2]; dstPx[o1 + 7] = srcPx[p4 + 3];
-        }
-      }
-      return { data: dstPx, width: dstW, height: dstH };
-    }
-
-    self.onmessage = (e) => {
-      const msg = e.data;
-      try {
-        if (msg.type === 'bleed') {
-          const bled = bleedTransparentPixels(new Uint8ClampedArray(msg.buffer), msg.width, msg.height, msg.passes || 3);
-          self.postMessage({ type: 'done', jobId: msg.jobId, buffer: bled.buffer, width: msg.width, height: msg.height }, [bled.buffer]);
-        } else if (msg.type === 'lanczos3') {
-          const res = runLanczos3(new Uint8ClampedArray(msg.buffer), msg.width, msg.height, msg.scale, msg.strength01, msg.jobId);
-          self.postMessage({ type: 'done', jobId: msg.jobId, buffer: res.buffer, width: res.width, height: res.height }, [res.buffer]);
-        } else if (msg.type === 'epx') {
-          const tol = Math.round(msg.strength01 * 28);
-          const s1 = runEpxPass(new Uint8ClampedArray(msg.buffer), msg.width, msg.height, tol, msg.jobId, 8, msg.scale === 4 ? 40 : 88);
-          let out = s1;
-          if (msg.scale === 4) {
-            out = runEpxPass(s1.data, s1.width, s1.height, Math.round(tol * 0.7), msg.jobId, 49, 47);
-          }
-          self.postMessage({ type: 'done', jobId: msg.jobId, buffer: out.data.buffer, width: out.width, height: out.height }, [out.data.buffer]);
-        }
-      } catch (err) {
-        self.postMessage({ type: 'error', jobId: msg.jobId, message: err && err.message ? err.message : String(err) });
-      }
-    };
-  </script>
-
-  <!-- ========================================================================= -->
-  <!-- INLINE WORKER #2: ONNX Runtime Web WASM CPU Worker                        -->
-  <!-- Compiles & runs Real-ESRGAN off the main thread + instant cancel()!       -->
-  <!-- ========================================================================= -->
+  <!-- Inline worker: WASM AI -->
   <script type="text/plain" id="wasmWorkerSrc">
     'use strict';
 
@@ -1406,14 +904,12 @@
       ];
 
       const CACHE_NAME = 'gemini-uhd-assets-v3';
-      const STORAGE_KEY_API = 'gemini-uhd-custom-api-v1';
       const IS_HTTP_ORIGIN = location.protocol === 'https:' || location.protocol === 'http:';
       const IS_OPAQUE_LOCAL = location.protocol === 'content:' || location.protocol === 'file:';
 
       const NETWORK_STALL_TIMEOUT_MS = 28000;
       const SCRIPT_LOAD_TIMEOUT_MS = 18000;
       const CACHE_OP_TIMEOUT_MS = 1600;
-      const API_TIMEOUT_MS = 120000;
 
       /**
        * Adaptive tile padding dramatically reduces redundant pixel compute on small tiles
@@ -1451,150 +947,7 @@
       };
 
       const ENGINE_CATALOG = [
-        {
-          id: 'webgl-anime4k',
-          cat: 'local',
-          icon: '✨',
-          name: 'Anime4K Pro',
-          badge: '0 MB',
-          badgeType: 'zero',
-          desc: 'Shader 3 ชั้นแนว Anime4K (Bilateral + Push-Grad + RCAS) แคช Shader แล้วทำงานไวสุด โหลด 0 MB เหมาะกับเน็ตมือถือและออฟไลน์'
-        },
-        {
-          id: 'webgl-fsr',
-          cat: 'local',
-          icon: '⚡',
-          name: 'AMD FSR 1.0',
-          badge: '0 MB',
-          badgeType: 'zero',
-          desc: 'สูตร EASU + RCAS ขยายตามทิศทางขอบเส้น คมชัดทั้งภาพถ่าย ภาพเกม และตัวอักษรโดยไร้ขอบขาว โหลด 0 MB'
-        },
-        {
-          id: 'webgl-sgsr',
-          cat: 'local',
-          icon: '📱',
-          name: 'SGSR Mobile',
-          badge: '0 MB',
-          badgeType: 'zero',
-          desc: 'Qualcomm SGSR แบบ Pass เดียว ออกแบบเฉพาะ GPU มือถือ ประหยัดแบตและไวสุดในทุกโหมด โหลด 0 MB'
-        },
-        {
-          id: 'webgl-cas',
-          cat: 'local',
-          icon: '📷',
-          name: 'Photo Restore',
-          badge: '0 MB',
-          badgeType: 'zero',
-          desc: 'Bilateral 5×5 ลดนอยส์ + Catmull-Rom 16-tap (รวม CAS ในตัว ลดไป 1 Pass 4K!) เหมาะกับภาพถ่ายและภาพจากแชต'
-        },
-        {
-          id: 'canvas-hq',
-          cat: 'local',
-          icon: '🧮',
-          name: 'Lanczos-3',
-          badge: '0 MB',
-          badgeType: 'zero',
-          desc: 'ขยายภาพคลาสสิก + Unsharp Mask รันบน Web Worker แยกเธรด ไม่ค้างหน้าจอ ใช้ได้ทุกเครื่อง'
-        },
-        {
-          id: 'pixel-epx',
-          cat: 'local',
-          icon: '👾',
-          name: 'EPX / Scale2x',
-          badge: '0 MB',
-          badgeType: 'zero',
-          desc: 'ขยายพิกเซลอาร์ต/ไอคอน/สไปรท์ให้ขอบโค้งเนียนไม่หยัก รันบน Web Worker ลื่นๆ ไม่ล็อกจอ'
-        },
-        {
-          id: 'pixel-nearest',
-          cat: 'local',
-          icon: '🧊',
-          name: 'Nearest Crisp',
-          badge: '0 MB',
-          badgeType: 'zero',
-          desc: 'ขยายพิกเซลคมดิบตรงเป๊ะทุกจุด เหมาะกับ Minecraft, Pixel Art หรือ QR Code ที่ห้ามเบลอ'
-        },
-        {
-          id: 'auto',
-          cat: 'ai',
-          icon: '🧠',
-          name: 'อัตโนมัติ AI',
-          badge: 'Auto',
-          badgeType: 'ai',
-          desc: 'ไล่ลอง WebGPU → WebNN → WASM Worker ให้อัตโนมัติ (แนะนำต่อ Wi-Fi ครั้งแรกเพื่อแคช ~16–33 MB)'
-        },
-        {
-          id: 'webgpu-fp16',
-          cat: 'ai',
-          icon: '🚀',
-          name: 'WebGPU FP16',
-          badge: '~30 MB',
-          badgeType: 'gpu',
-          desc: 'เร่งด้วย GPU ความละเอียด FP16 เร็วและกินแรมน้อยสุด (ปรับ Optimize ให้คอมไพล์ไวขึ้นบนมือถือ)'
-        },
-        {
-          id: 'webgpu-fp32',
-          cat: 'ai',
-          icon: '🛡️',
-          name: 'WebGPU FP32',
-          badge: '~33 MB',
-          badgeType: 'gpu',
-          desc: 'เร่งด้วย GPU ความแม่นยำ FP32 ช่วยแก้ปัญหาภาพออกมาดำหรือเพี้ยนบนการ์ดจอมือถือบางรุ่น'
-        },
-        {
-          id: 'webnn-npu',
-          cat: 'ai',
-          icon: '🧬',
-          name: 'WebNN NPU',
-          badge: 'ทดลอง',
-          badgeType: 'exp',
-          desc: 'ส่งงานให้ชิป AI / NPU ผ่าน WebNN API (หากไม่รองรับจะสลับไป WASM Worker ให้อัตโนมัติ)'
-        },
-        {
-          id: 'webnn-gpu',
-          cat: 'ai',
-          icon: '⚙️',
-          name: 'WebNN GPU',
-          badge: 'ทดลอง',
-          badgeType: 'exp',
-          desc: 'เรียกใช้ GPU ผ่านระบบ ML ของ OS (WebNN API) ใช้บล็อกภาพขนาดคงที่เพื่อความเข้ากันได้'
-        },
-        {
-          id: 'webgl-ai',
-          cat: 'ai',
-          icon: '🎮',
-          name: 'WebGL AI',
-          badge: 'Legacy',
-          badgeType: 'exp',
-          desc: 'รันโมเดล AI บนการ์ดจอรุ่นเก่า/Safari ผ่าน WebGL EP (โหลด ort.all.min.js; หากช้าแนะนำ WASM Worker หรือ 0 MB)'
-        },
-        {
-          id: 'wasm-cpu',
-          cat: 'ai',
-          icon: '🧵',
-          name: 'WASM CPU',
-          badge: 'Worker',
-          badgeType: 'cpu',
-          desc: 'AI บน CPU รันแยกใน Web Worker ไม่ค้างหน้าจอ กดยกเลิกได้ทันที! ไฟล์เล็กกว่า WebGPU ครึ่งหนึ่ง (~16 MB)'
-        },
-        {
-          id: 'wasm-mt',
-          cat: 'ai',
-          icon: '⚡',
-          name: 'WASM Multi-T',
-          badge: 'Worker',
-          badgeType: 'cpu',
-          desc: 'CPU หลายคอร์ + SIMD ใน Worker (ทำงานหลายคอร์ได้เมื่อเว็บตั้ง COOP/COEP; บน GitHub Pages จะรัน 1 เธรด)'
-        },
-        {
-          id: 'custom-api',
-          cat: 'remote',
-          icon: '🌐',
-          name: 'Custom API',
-          badge: 'เน็ตตัวเอง',
-          badgeType: 'api',
-          desc: 'ส่งภาพไปขยายบนคอม/Termux/Cloudflare Tunnel ของคุณเอง ไม่กินแรมมือถือและโหลดไฟล์ 0 MB'
-        }
+        { id: 'wasm-mt', cat: 'ai', name: 'WASM Multi-T' }
       ];
 
       const ENGINE_MAP = new Map(ENGINE_CATALOG.map((e) => [e.id, e]));
@@ -1614,14 +967,13 @@
         sourceCanvas: null,
         sourceCacheKey: null,     // Avoids redrawing canvas unless size/smoothing really changed!
         outputCanvas: null,
-        selectedCategory: 'local',
-        selectedEngine: 'webgl-anime4k',
+        selectedEngine: 'wasm-mt',
         selectedModel: 'anime',
         outputScale: 4,
         sharpness: 70,
         tileSizeSetting: 0,
         maxSideSetting: 0,
-        compareMode: 'split',
+        compareMode: 'hold',
         isProcessing: false,
         isDone: false,
         lastCompletedKey: null,
@@ -1632,7 +984,6 @@
         wasmSwitchTimer: null,
         zeroDataSwitchTimer: null,
         splitPercent: 50,
-        zoom: 1,
         // Hardware & Network tracking
         hardwareReady: null,
         webglSupported: false,
@@ -1644,8 +995,6 @@
         isSlowNetwork: false,
         networkLabel: 'ปกติ',
         // Persistent workers & Shader cache
-        cpuWorker: null,
-        cpuWorkerDisabled: false,
         wasmWorker: null,
         wasmWorkerDisabled: false,
         workerSessionKeys: new Set(),
@@ -1662,8 +1011,6 @@
       };
 
       const dom = {
-        engineDot: document.getElementById('engineDot'),
-        engineLabel: document.getElementById('engineLabel'),
         noticeBanner: document.getElementById('noticeBanner'),
         noticeIcon: document.getElementById('noticeIcon'),
         noticeText: document.getElementById('noticeText'),
@@ -1674,10 +1021,7 @@
         emptyState: document.getElementById('emptyState'),
         loadSampleLink: document.getElementById('loadSampleLink'),
         viewerWrapper: document.getElementById('viewerWrapper'),
-        viewerResBadge: document.getElementById('viewerResBadge'),
-        viewerTargetBadge: document.getElementById('viewerTargetBadge'),
         compareToolbar: document.getElementById('compareToolbar'),
-        zoomControls: document.getElementById('zoomControls'),
         stageScroll: document.getElementById('stageScroll'),
         compareStage: document.getElementById('compareStage'),
         beforeCanvas: document.getElementById('beforeCanvas'),
@@ -1695,29 +1039,8 @@
         progressDetail: document.getElementById('progressDetail'),
         progressPercent: document.getElementById('progressPercent'),
         cancelJobBtn: document.getElementById('cancelJobBtn'),
-        switchZeroDataNowBtn: document.getElementById('switchZeroDataNowBtn'),
-        switchWasmNowBtn: document.getElementById('switchWasmNowBtn'),
-        activeEngineBadge: document.getElementById('activeEngineBadge'),
-        engineGrid: document.getElementById('engineGrid'),
-        engineDescIcon: document.getElementById('engineDescIcon'),
-        engineDescTitle: document.getElementById('engineDescTitle'),
-        engineDescText: document.getElementById('engineDescText'),
-        customApiPanel: document.getElementById('customApiPanel'),
-        apiUrlInput: document.getElementById('apiUrlInput'),
-        apiModeSelect: document.getElementById('apiModeSelect'),
-        apiTokenInput: document.getElementById('apiTokenInput'),
-        modelGroupLabel: document.getElementById('modelGroupLabel'),
-        modelGeneralBtn: document.getElementById('modelGeneralBtn'),
-        modelAnimeBtn: document.getElementById('modelAnimeBtn'),
         scale2xBtn: document.getElementById('scale2xBtn'),
         scale4xBtn: document.getElementById('scale4xBtn'),
-        toggleTuneBtn: document.getElementById('toggleTuneBtn'),
-        tuneChevron: document.getElementById('tuneChevron'),
-        tunePanel: document.getElementById('tunePanel'),
-        sharpnessRange: document.getElementById('sharpnessRange'),
-        sharpnessVal: document.getElementById('sharpnessVal'),
-        tileSizeSelect: document.getElementById('tileSizeSelect'),
-        maxSideSelect: document.getElementById('maxSideSelect'),
         enhanceBtn: document.getElementById('enhanceBtn'),
         enhanceBtnIcon: document.getElementById('enhanceBtnIcon'),
         enhanceBtnLabel: document.getElementById('enhanceBtnLabel'),
@@ -1725,12 +1048,7 @@
         exportBar: document.getElementById('exportBar'),
         formatSelect: document.getElementById('formatSelect'),
         exportSizeText: document.getElementById('exportSizeText'),
-        shareBtn: document.getElementById('shareBtn'),
         downloadBtn: document.getElementById('downloadBtn'),
-        statEngine: document.getElementById('statEngine'),
-        statEngineSub: document.getElementById('statEngineSub'),
-        statRes: document.getElementById('statRes'),
-        statResSub: document.getElementById('statResSub'),
         statTime: document.getElementById('statTime'),
         statCache: document.getElementById('statCache'),
         clearCacheBtn: document.getElementById('clearCacheBtn'),
@@ -1764,12 +1082,6 @@
         dom.noticeBanner.classList.add('hidden');
       }
 
-      function updateHeaderPill(statusText, subText, dotColorClass) {
-        dom.engineLabel.textContent = statusText;
-        dom.statEngine.textContent = statusText;
-        if (subText) dom.statEngineSub.textContent = subText;
-        dom.engineDot.className = `w-2 h-2 rounded-full shrink-0 ${dotColorClass}`;
-      }
 
       function setProgress(percent, title, detail) {
         const clamped = Math.max(0, Math.min(100, Math.round(percent)));
@@ -1790,10 +1102,6 @@
 
       function stopElapsedClock() {
         if (state.elapsedTimer) { clearInterval(state.elapsedTimer); state.elapsedTimer = null; }
-        if (state.wasmSwitchTimer) { clearTimeout(state.wasmSwitchTimer); state.wasmSwitchTimer = null; }
-        if (state.zeroDataSwitchTimer) { clearTimeout(state.zeroDataSwitchTimer); state.zeroDataSwitchTimer = null; }
-        dom.switchWasmNowBtn.classList.add('hidden');
-        dom.switchZeroDataNowBtn.classList.add('hidden');
       }
 
       function setProcessingVisualFlag(active) {
@@ -1813,159 +1121,21 @@
       }
 
       function getCurrentConfigKey() {
-        const eng = ENGINE_MAP.get(state.selectedEngine);
-        const isZero = eng && eng.cat === 'local';
-        return [
-          state.selectedEngine,
-          state.selectedModel,
-          state.outputScale,
-          isZero ? state.sharpness : 0,
-          state.tileSizeSetting,
-          state.maxSideSetting,
-          state.selectedEngine === 'custom-api' ? dom.apiUrlInput.value.trim() : ''
-        ].join('|');
+        return String(state.outputScale);
       }
 
-      function isEngineAvailable(engineId) {
-        if (engineId.startsWith('webgl-') && engineId !== 'webgl-ai') return state.webglSupported;
-        if (engineId.startsWith('webgpu-')) return state.webgpuSupported;
-        if (engineId.startsWith('webnn-')) return state.webnnSupported;
-        return true;
-      }
 
-      function getBadgeStyle(type) {
-        const styles = {
-          zero: 'bg-emerald-500/18 text-emerald-200 border-emerald-400/35',
-          ai: 'bg-cyan-500/16 text-cyan-200 border-cyan-400/30',
-          gpu: 'bg-blue-500/18 text-blue-200 border-blue-400/35',
-          cpu: 'bg-sky-500/15 text-sky-200 border-sky-400/25',
-          exp: 'bg-amber-500/16 text-amber-200 border-amber-400/35',
-          api: 'bg-fuchsia-500/18 text-fuchsia-200 border-fuchsia-400/35'
-        };
-        return styles[type] || styles.cpu;
-      }
 
-      function syncEngineDescriptionBar() {
-        const activeEng = ENGINE_MAP.get(state.selectedEngine) || ENGINE_CATALOG[0];
-        dom.engineDescIcon.textContent = activeEng.icon;
-        dom.engineDescTitle.textContent = activeEng.name;
-        dom.engineDescText.textContent = activeEng.desc;
-
-        dom.activeEngineBadge.textContent = activeEng.cat === 'local'
-          ? '0 MB • ไม่กินเน็ต'
-          : (activeEng.cat === 'remote' ? 'เน็ตตัวเอง • Custom API' : `AI • ${activeEng.badge}`);
-        dom.activeEngineBadge.className = `inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${getBadgeStyle(activeEng.badgeType)}`;
-
-        dom.customApiPanel.classList.toggle('hidden', state.selectedEngine !== 'custom-api');
-        dom.modelGroupLabel.textContent = activeEng.cat === 'local'
-          ? 'โทนการแต่งภาพ (สำหรับโหมด Shader 0 MB)'
-          : 'โหมดโมเดล Real-ESRGAN';
-      }
 
       /**
        * Fast zero-teardown class toggle when switching cards inside the same tab.
        */
-      function updateEngineCardSelection() {
-        const buttons = dom.engineGrid.querySelectorAll('button[data-eng]');
-        for (const btn of buttons) {
-          const eng = ENGINE_MAP.get(btn.dataset.eng);
-          if (!eng) continue;
-          const isSelected = eng.id === state.selectedEngine;
-          const activeCls = eng.cat === 'local' ? 'eng-card-active-zero' : 'eng-card-active';
-          btn.disabled = state.isProcessing;
-          btn.className = `text-left rounded-xl px-2.5 py-2 border transition active:scale-[0.98] disabled:opacity-50 flex flex-col gap-1 ${
-            isSelected
-              ? activeCls
-              : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-slate-200'
-          }`;
-        }
-        document.querySelectorAll('.ecat-tab').forEach((tab) => {
-          const active = tab.dataset.ecat === state.selectedCategory;
-          tab.disabled = state.isProcessing;
-          tab.className = active
-            ? 'ecat-tab px-1.5 sm:px-2.5 py-2 rounded-lg text-[10px] sm:text-xs font-bold bg-white/14 text-white border border-white/25 shadow-sm transition text-center leading-tight disabled:opacity-50'
-            : 'ecat-tab px-1.5 sm:px-2.5 py-2 rounded-lg text-[10px] sm:text-xs font-medium text-slate-400 hover:text-white border border-transparent transition text-center leading-tight disabled:opacity-50';
-        });
-        syncEngineDescriptionBar();
-      }
 
-      function renderEnginePicker() {
-        const items = ENGINE_CATALOG.filter((e) => e.cat === state.selectedCategory);
-        const frag = document.createDocumentFragment();
 
-        for (const eng of items) {
-          const avail = isEngineAvailable(eng.id);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.dataset.eng = eng.id;
-
-          const topRow = document.createElement('div');
-          topRow.className = 'flex items-center justify-between gap-1.5 w-full';
-
-          const nameSpan = document.createElement('span');
-          nameSpan.className = 'text-[11px] sm:text-xs font-bold text-white truncate flex items-center gap-1';
-          nameSpan.textContent = `${eng.icon} ${eng.name}`;
-
-          const badge = document.createElement('span');
-          badge.className = `shrink-0 px-1.5 py-0.5 rounded-md text-[9px] font-bold border leading-none ${getBadgeStyle(eng.badgeType)}`;
-          badge.textContent = eng.badge;
-
-          topRow.appendChild(nameSpan);
-          topRow.appendChild(badge);
-          btn.appendChild(topRow);
-
-          if (!avail && state.hardwareReady) {
-            const note = document.createElement('span');
-            note.className = 'text-[9px] text-amber-300/90 leading-none truncate';
-            if (eng.id.startsWith('webnn-')) note.textContent = 'เครื่องนี้ยังไม่เปิด WebNN';
-            else if (eng.id.startsWith('webgpu-')) note.textContent = 'ไม่พบ WebGPU (จะสลับสำรอง)';
-            else if (eng.id.startsWith('webgl-')) note.textContent = 'ไม่พบ WebGL';
-            btn.appendChild(note);
-          }
-
-          btn.addEventListener('click', () => {
-            if (state.isProcessing) return;
-            selectEngine(eng.id);
-          });
-
-          frag.appendChild(btn);
-        }
-
-        dom.engineGrid.innerHTML = '';
-        dom.engineGrid.appendChild(frag);
-        updateEngineCardSelection();
-      }
-
-      function selectEngine(engineId) {
-        const eng = ENGINE_MAP.get(engineId);
-        if (!eng) return;
-        const catChanged = eng.cat !== state.selectedCategory;
-        state.selectedEngine = engineId;
-        state.selectedCategory = eng.cat;
-
-        // Instant zero-teardown update when tapping cards in the same tab!
-        if (catChanged) renderEnginePicker();
-        else updateEngineCardSelection();
-
-        // Pure integer calculation only — NEVER triggers slow canvas redraw on tap!
-        if (state.hasImage) {
-          computeTargetWorkDimensions();
-          refreshTargetBadge();
-        }
-        syncActionButtons();
-      }
 
       function syncActionButtons() {
         const lockInputs = state.isProcessing;
         const isIdenticalDone = state.isDone && state.lastCompletedKey === getCurrentConfigKey();
-
-        [dom.modelGeneralBtn, dom.modelAnimeBtn].forEach((btn) => {
-          const active = btn.dataset.model === state.selectedModel;
-          btn.disabled = lockInputs;
-          btn.className = active
-            ? 'model-opt flex-1 px-2.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold min-h-[38px] bg-gradient-to-r from-blue-500/30 via-violet-500/30 to-pink-500/25 text-white border border-violet-300/45 shadow-sm transition disabled:opacity-50'
-            : 'model-opt flex-1 px-2.5 py-2 rounded-lg text-[11px] sm:text-xs font-medium min-h-[38px] text-slate-400 hover:text-white border border-transparent transition disabled:opacity-40';
-        });
 
         [dom.scale2xBtn, dom.scale4xBtn].forEach((btn) => {
           const active = Number(btn.dataset.scale) === state.outputScale;
@@ -1975,13 +1145,7 @@
             : 'scale-opt flex-1 px-2 py-2 rounded-lg text-[11px] sm:text-xs font-medium min-h-[38px] text-slate-400 hover:text-white border border-transparent transition disabled:opacity-40';
         });
 
-        dom.sharpnessRange.disabled = lockInputs;
-        dom.tileSizeSelect.disabled = lockInputs;
-        dom.maxSideSelect.disabled = lockInputs;
         dom.changeImageBtn.disabled = lockInputs;
-        dom.apiUrlInput.disabled = lockInputs;
-        dom.apiModeSelect.disabled = lockInputs;
-        dom.apiTokenInput.disabled = lockInputs;
 
         dom.enhanceBtn.classList.remove('gem-cta-done');
         if (state.isProcessing) {
@@ -1998,41 +1162,17 @@
         } else if (state.hasImage) {
           dom.enhanceBtn.disabled = false;
           dom.enhanceBtnIcon.innerHTML = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5C12.4 6.8 17.2 11.6 22.5 12C17.2 12.4 12.4 17.2 12 22.5C11.6 17.2 6.8 12.4 1.5 12C6.8 11.6 11.6 6.8 12 1.5Z"/></svg>';
-          const activeEng = ENGINE_MAP.get(state.selectedEngine);
-          dom.enhanceBtnLabel.textContent = state.isDone
-            ? `ปรับใหม่ด้วย ${activeEng ? activeEng.name : 'เอนจินนี้'}`
-            : `ปรับภาพด้วย ${activeEng ? activeEng.name : 'UHD'}`;
+          dom.enhanceBtnLabel.textContent = 'WASM Multi-T';
           dom.exportBar.classList.toggle('hidden', !state.isDone);
         } else {
           dom.enhanceBtn.disabled = true;
           dom.enhanceBtnIcon.innerHTML = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5C12.4 6.8 17.2 11.6 22.5 12C17.2 12.4 12.4 17.2 12 22.5C11.6 17.2 6.8 12.4 1.5 12C6.8 11.6 11.6 6.8 12 1.5Z"/></svg>';
-          dom.enhanceBtnLabel.textContent = 'ปรับภาพ UHD';
+          dom.enhanceBtnLabel.textContent = 'WASM Multi-T';
           dom.exportBar.classList.add('hidden');
         }
       }
 
       function getTargetMaxInputSide() {
-        if (state.maxSideSetting > 0) return state.maxSideSetting;
-        const eng = ENGINE_MAP.get(state.selectedEngine);
-        if (eng && eng.cat === 'local') {
-          if (state.selectedEngine === 'pixel-nearest' || state.selectedEngine === 'pixel-epx') {
-            return state.isMobile ? 960 : 1280;
-          }
-          if (state.selectedEngine === 'canvas-hq') {
-            return state.isMobile ? 640 : 1024;
-          }
-          const maxOut = Math.min(state.webglMaxTex, 4096);
-          const safeIn = Math.floor(maxOut / state.outputScale);
-          return Math.min(safeIn, state.isMobile ? 896 : 1280);
-        }
-        if (state.selectedEngine === 'custom-api') {
-          return state.isMobile ? 1280 : 1600;
-        }
-        const isGpu = state.selectedEngine.startsWith('webgpu-') ||
-                      state.selectedEngine.startsWith('webnn-') ||
-                      state.selectedEngine === 'webgl-ai' ||
-                      (state.selectedEngine === 'auto' && state.webgpuSupported);
-        if (isGpu) return state.isMobile ? 768 : 1024;
         return state.isMobile ? 512 : 768;
       }
 
@@ -2102,36 +1242,8 @@
         return src;
       }
 
-      function refreshTargetBadge() {
-        if (!state.hasImage) return;
-        const outW = state.workWidth * state.outputScale;
-        const outH = state.workHeight * state.outputScale;
-        dom.viewerResBadge.textContent = `${state.workWidth} × ${state.workHeight}`;
-        const label = state.outputScale === 4 ? '4× UHD' : '2× HD';
-        dom.viewerTargetBadge.textContent = state.isDone && state.outputCanvas
-          ? `เสร็จแล้ว ${state.outputCanvas.width} × ${state.outputCanvas.height}`
-          : `${label} • ${outW} × ${outH}`;
-        dom.statRes.textContent = `${state.workWidth}×${state.workHeight} → ${outW}×${outH}`;
-      }
 
-      function loadSavedApiSettings() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY_API);
-          if (!raw) return;
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed.url === 'string') dom.apiUrlInput.value = parsed.url;
-          if (parsed && (parsed.mode === 'multipart' || parsed.mode === 'json')) dom.apiModeSelect.value = parsed.mode;
-        } catch (_) {}
-      }
 
-      function saveApiSettings() {
-        try {
-          localStorage.setItem(STORAGE_KEY_API, JSON.stringify({
-            url: dom.apiUrlInput.value.trim(),
-            mode: dom.apiModeSelect.value
-          }));
-        } catch (_) {}
-      }
 
       // =========================================================================
       // 4. WORKER HELPERS (CPU Pixel Worker & ORT WASM AI Worker)
@@ -2150,7 +1262,11 @@
           return worker;
         } catch (_) {
           URL.revokeObjectURL(url);
-          return null;
+          try {
+            return new Worker('data:text/javascript;charset=utf-8,' + encodeURIComponent(el.textContent));
+          } catch (_) {
+            return null;
+          }
         }
       }
 
@@ -2163,61 +1279,7 @@
         }
       }
 
-      function getCpuWorker() {
-        if (state.cpuWorkerDisabled) return null;
-        if (state.cpuWorker) return state.cpuWorker;
-        const w = createWorkerFromScriptTag('cpuWorkerSrc');
-        if (!w) {
-          state.cpuWorkerDisabled = true;
-          return null;
-        }
-        state.cpuWorker = w;
-        return w;
-      }
 
-      function runCpuWorkerTask(payload, transferables, jobId) {
-        const worker = getCpuWorker();
-        if (!worker) return Promise.resolve(null);
-
-        return new Promise((resolve, reject) => {
-          const cleanup = () => {
-            worker.removeEventListener('message', onMsg);
-            worker.removeEventListener('error', onErr);
-            if (state.activeWorkerCancel === cancelFn) state.activeWorkerCancel = null;
-          };
-          const cancelFn = () => {
-            cleanup();
-            disposeWorker(worker);
-            if (state.cpuWorker === worker) state.cpuWorker = null;
-            reject(new DOMException('Aborted', 'AbortError'));
-          };
-          const onMsg = (e) => {
-            const d = e.data;
-            if (!d || d.jobId !== jobId) return;
-            if (d.type === 'progress') {
-              if (jobId === state.jobId) setProgress(d.percent, d.title, d.detail);
-            } else if (d.type === 'done') {
-              cleanup();
-              resolve(d);
-            } else if (d.type === 'error') {
-              cleanup();
-              reject(new Error(d.message || 'CPU Worker Error'));
-            }
-          };
-          const onErr = (err) => {
-            cleanup();
-            disposeWorker(worker);
-            if (state.cpuWorker === worker) state.cpuWorker = null;
-            state.cpuWorkerDisabled = true;
-            reject(err instanceof Error ? err : new Error('CPU Worker unavailable'));
-          };
-
-          state.activeWorkerCancel = cancelFn;
-          worker.addEventListener('message', onMsg);
-          worker.addEventListener('error', onErr);
-          worker.postMessage({ ...payload, jobId }, transferables || []);
-        });
-      }
 
       function getWasmWorker() {
         if (state.wasmWorkerDisabled) return null;
@@ -2238,1099 +1300,6 @@
         state.isMobile =
           window.matchMedia('(max-width: 768px)').matches ||
           ('ontouchstart' in window && navigator.maxTouchPoints > 0);
-
-        try {
-          const testCanvas = document.createElement('canvas');
-          const gl = testCanvas.getContext('webgl', { preserveDrawingBuffer: false }) ||
-                     testCanvas.getContext('experimental-webgl');
-          if (gl) {
-            state.webglSupported = true;
-            state.webglMaxTex = Math.min(8192, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096);
-            const ext = gl.getExtension('WEBGL_lose_context');
-            if (ext) ext.loseContext();
-          }
-        } catch (_) {
-          state.webglSupported = false;
-        }
-
-        if ('gpu' in navigator) {
-          try {
-            const adapter = await withTimeout(
-              navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }),
-              2200,
-              null
-            );
-            if (adapter) {
-              state.webgpuSupported = true;
-              state.shaderF16Supported = Boolean(adapter.features && adapter.features.has('shader-f16'));
-            }
-          } catch (_) {
-            state.webgpuSupported = false;
-            state.shaderF16Supported = false;
-          }
-        }
-
-        try {
-          state.webnnSupported = typeof navigator.ml !== 'undefined' && typeof navigator.ml.createContext === 'function';
-        } catch (_) {
-          state.webnnSupported = false;
-        }
-
-        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-        if (conn) {
-          const eff = (conn.effectiveType || '').toLowerCase();
-          const save = Boolean(conn.saveData);
-          const dl = typeof conn.downlink === 'number' ? conn.downlink : 10;
-          state.isSlowNetwork = save || eff === 'slow-2g' || eff === '2g' || eff === '3g' || dl < 1.2;
-          state.networkLabel = save
-            ? `โหมดประหยัดเน็ต (${eff || 'Slow'})`
-            : (eff ? eff.toUpperCase() : 'ออนไลน์');
-        } else {
-          state.networkLabel = navigator.onLine ? 'ออนไลน์' : 'ออฟไลน์';
-          state.isSlowNetwork = !navigator.onLine;
-        }
-
-        if (!state.webglSupported) state.selectedEngine = 'canvas-hq';
-
-        const capsSummary = [
-          state.webglSupported ? 'WebGL' : null,
-          state.webgpuSupported ? `WebGPU(${state.shaderF16Supported ? 'F16' : 'F32'})` : null,
-          state.webnnSupported ? 'WebNN' : null,
-          typeof Worker !== 'undefined' ? 'Worker' : 'Single-T'
-        ].filter(Boolean).join(' • ');
-
-        updateHeaderPill(
-          state.isSlowNetwork ? `0 MB แนะนำ • ${state.networkLabel}` : (state.webgpuSupported ? 'WebGPU + Worker' : 'WebGL + Worker'),
-          `รองรับ: ${capsSummary}`,
-          state.webglSupported ? 'bg-emerald-400' : 'bg-sky-400'
-        );
-
-        renderEnginePicker();
-
-        if (IS_OPAQUE_LOCAL) {
-          showNotice(
-            'เปิดไฟล์จากในเครื่องโดยตรง (content:// / file://) แนะนำใช้กลุ่ม "⚡ ไม่กินเน็ต (0 MB)" เพราะไม่ต้องโหลดไฟล์และทำงานไวทันทีครับ',
-            'warning'
-          );
-        } else if (state.isSlowNetwork) {
-          showNotice(
-            `ตรวจพบเครือข่ายช้าหรือโหมดประหยัดเน็ต (${state.networkLabel}) ระบบเลือกโหมด "Anime4K Pro (0 MB)" ไว้ให้แล้ว ปรับภาพคมได้ทันทีโดยไม่เปลืองเน็ตครับ!`,
-            'info'
-          );
-        }
-      }
-
-      // =========================================================================
-      // 6. CACHED PERSISTENT WEBGL SHADER SUITE (Zero-Recompile, No gl.finish!)
-      // =========================================================================
-      const GL_VERT_SRC = `
-        attribute vec2 aPos;
-        varying vec2 vUv;
-        void main() {
-          vUv = aPos * 0.5 + 0.5;
-          gl_Position = vec4(aPos, 0.0, 1.0);
-        }
-      `;
-
-      const GL_PREC = `
-        #ifdef GL_FRAGMENT_PRECISION_HIGH
-        precision highp float;
-        #else
-        precision mediump float;
-        #endif
-      `;
-
-      const GL_ANIME4K_RESTORE = `${GL_PREC}
-        uniform sampler2D uTex;
-        uniform vec2 uTexel;
-        uniform float uStrength;
-        varying vec2 vUv;
-
-        float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
-
-        void main() {
-          vec4 center = texture2D(uTex, vUv);
-          vec3 mc = center.rgb;
-          float lm = luma(mc);
-
-          float sigmaColor = mix(0.04, 0.11, uStrength);
-          float invSig2 = 1.0 / max(2.0 * sigmaColor * sigmaColor, 1e-5);
-          vec3 sum = vec3(0.0);
-          float wSum = 0.0;
-          float minL = lm;
-          float maxL = lm;
-          float avgL = 0.0;
-
-          for (int y = -1; y <= 1; y++) {
-            for (int x = -1; x <= 1; x++) {
-              vec3 s = texture2D(uTex, vUv + vec2(float(x), float(y)) * uTexel).rgb;
-              float ls = luma(s);
-              float d = ls - lm;
-              float spatial = (x == 0 && y == 0) ? 1.0 : ((x == 0 || y == 0) ? 0.65 : 0.45);
-              float w = spatial * exp(-d * d * invSig2);
-              sum += s * w;
-              wSum += w;
-              minL = min(minL, ls);
-              maxL = max(maxL, ls);
-              avgL += ls;
-            }
-          }
-          vec3 clean = sum / max(wSum, 1e-5);
-          avgL /= 9.0;
-
-          float contrast = maxL - minL;
-          float valley = max(0.0, avgL - lm);
-          float lineFactor = smoothstep(0.025, 0.16, valley) * smoothstep(0.08, 0.35, contrast);
-          clean = mix(clean, clean * (1.0 - 0.28 * uStrength), lineFactor);
-
-          gl_FragColor = vec4(clamp(clean, 0.0, 1.0), center.a);
-        }
-      `;
-
-      const GL_ANIME4K_PUSH = `${GL_PREC}
-        uniform sampler2D uTex;
-        uniform vec2 uTexel;
-        uniform float uStrength;
-        varying vec2 vUv;
-
-        float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
-        vec3 getAvg(vec3 a, vec3 b, vec3 c) { return (a + b + c) / 3.0; }
-
-        void main() {
-          vec4 mc4 = texture2D(uTex, vUv);
-          vec3 mc = mc4.rgb;
-
-          vec3 tl = texture2D(uTex, vUv + vec2(-uTexel.x,  uTexel.y)).rgb;
-          vec3 tc = texture2D(uTex, vUv + vec2( 0.0,       uTexel.y)).rgb;
-          vec3 tr = texture2D(uTex, vUv + vec2( uTexel.x,  uTexel.y)).rgb;
-          vec3 ml = texture2D(uTex, vUv + vec2(-uTexel.x,  0.0)).rgb;
-          vec3 mr = texture2D(uTex, vUv + vec2( uTexel.x,  0.0)).rgb;
-          vec3 bl = texture2D(uTex, vUv + vec2(-uTexel.x, -uTexel.y)).rgb;
-          vec3 bc = texture2D(uTex, vUv + vec2( 0.0,      -uTexel.y)).rgb;
-          vec3 br = texture2D(uTex, vUv + vec2( uTexel.x, -uTexel.y)).rgb;
-
-          float lm  = luma(mc);
-          float ltl = luma(tl), ltc = luma(tc), ltr = luma(tr);
-          float lml = luma(ml), lmr = luma(mr);
-          float lbl = luma(bl), lbc = luma(bc), lbr = luma(br);
-
-          vec3 minC = min(min(min(tc, bc), min(ml, mr)), mc);
-          vec3 maxC = max(max(max(tc, bc), max(ml, mr)), mc);
-
-          float s = mix(0.25, 0.72, uStrength);
-          vec3 best = mc;
-          float bestGap = 0.0;
-
-          float topMin = min(ltl, min(ltc, ltr));
-          float botMax = max(lbl, max(lbc, lbr));
-          if (topMin > botMax && (topMin - botMax) > bestGap) {
-            bestGap = topMin - botMax;
-            best = (topMin - lm < lm - botMax) ? getAvg(tl, tc, tr) : getAvg(bl, bc, br);
-          }
-          float botMin = min(lbl, min(lbc, lbr));
-          float topMax = max(ltl, max(ltc, ltr));
-          if (botMin > topMax && (botMin - topMax) > bestGap) {
-            bestGap = botMin - topMax;
-            best = (botMin - lm < lm - topMax) ? getAvg(bl, bc, br) : getAvg(tl, tc, tr);
-          }
-
-          float leftMin = min(ltl, min(lml, lbl));
-          float rightMax = max(ltr, max(lmr, lbr));
-          if (leftMin > rightMax && (leftMin - rightMax) > bestGap) {
-            bestGap = leftMin - rightMax;
-            best = (leftMin - lm < lm - rightMax) ? getAvg(tl, ml, bl) : getAvg(tr, mr, br);
-          }
-          float rightMin = min(ltr, min(lmr, lbr));
-          float leftMax = max(ltl, max(lml, lbl));
-          if (rightMin > leftMax && (rightMin - leftMax) > bestGap) {
-            bestGap = rightMin - leftMax;
-            best = (rightMin - lm < lm - leftMax) ? getAvg(tr, mr, br) : getAvg(tl, ml, bl);
-          }
-
-          float nwMin = min(lml, min(ltl, ltc));
-          float seMax = max(lmr, max(lbr, lbc));
-          if (nwMin > seMax && (nwMin - seMax) > bestGap) {
-            bestGap = nwMin - seMax;
-            best = (nwMin - lm < lm - seMax) ? getAvg(ml, tl, tc) : getAvg(mr, br, bc);
-          }
-          float seMin = min(lmr, min(lbr, lbc));
-          float nwMax = max(lml, max(ltl, ltc));
-          if (seMin > nwMax && (seMin - nwMax) > bestGap) {
-            bestGap = seMin - nwMax;
-            best = (seMin - lm < lm - nwMax) ? getAvg(mr, br, bc) : getAvg(ml, tl, tc);
-          }
-          float neMin = min(ltc, min(ltr, lmr));
-          float swMax = max(lml, max(lbl, lbc));
-          if (neMin > swMax && (neMin - swMax) > bestGap) {
-            bestGap = neMin - swMax;
-            best = (neMin - lm < lm - swMax) ? getAvg(tc, tr, mr) : getAvg(ml, bl, bc);
-          }
-          float swMin = min(lml, min(lbl, lbc));
-          float neMax = max(ltc, max(ltr, lmr));
-          if (swMin > neMax && (swMin - neMax) > bestGap) {
-            bestGap = swMin - neMax;
-            best = (swMin - lm < lm - neMax) ? getAvg(ml, bl, bc) : getAvg(tc, tr, mr);
-          }
-
-          float weight = s * smoothstep(0.015, 0.25, bestGap);
-          vec3 pushed = clamp(mix(mc, best, weight), minC, maxC);
-          gl_FragColor = vec4(clamp(pushed, 0.0, 1.0), mc4.a);
-        }
-      `;
-
-      const GL_FSR_EASU = `${GL_PREC}
-        uniform sampler2D uTex;
-        uniform vec2 uSrcSize;
-        uniform vec2 uDstSize;
-        varying vec2 vUv;
-
-        float luma(vec3 c) { return dot(c, vec3(0.25, 0.50, 0.25)); }
-
-        vec4 tapAt(vec2 px) {
-          vec2 uv = (clamp(px, vec2(0.0), uSrcSize - 1.0) + 0.5) / uSrcSize;
-          return texture2D(uTex, uv);
-        }
-
-        void accumTap(
-          inout vec3 aC, inout float aW,
-          vec2 off, vec2 dir, vec2 len2,
-          float lob, float clp, vec3 c
-        ) {
-          vec2 v;
-          v.x = off.x * dir.x + off.y * dir.y;
-          v.y = off.x * (-dir.y) + off.y * dir.x;
-          v *= len2;
-          float d2 = min(v.x * v.x + v.y * v.y, clp);
-          float wB = (25.0 / 16.0) * ((2.0 / 5.0) * d2 - 1.0) * ((2.0 / 5.0) * d2 - 1.0) - (9.0 / 16.0);
-          float wA = (lob * d2 - 1.0) * (lob * d2 - 1.0);
-          float w = wB * wA;
-          aC += c * w;
-          aW += w;
-        }
-
-        void main() {
-          vec2 pp = vUv * uSrcSize - 0.5;
-          vec2 fp = floor(pp);
-          vec2 sub = pp - fp;
-
-          vec3 b = tapAt(fp + vec2( 0.0, -1.0)).rgb;
-          vec3 c = tapAt(fp + vec2( 1.0, -1.0)).rgb;
-          vec3 e = tapAt(fp + vec2(-1.0,  0.0)).rgb;
-          vec4 f4 = tapAt(fp + vec2( 0.0,  0.0));
-          vec4 g4 = tapAt(fp + vec2( 1.0,  0.0));
-          vec3 h = tapAt(fp + vec2( 2.0,  0.0)).rgb;
-          vec3 i = tapAt(fp + vec2(-1.0,  1.0)).rgb;
-          vec4 j4 = tapAt(fp + vec2( 0.0,  1.0));
-          vec4 k4 = tapAt(fp + vec2( 1.0,  1.0));
-          vec3 l = tapAt(fp + vec2( 2.0,  1.0)).rgb;
-          vec3 n = tapAt(fp + vec2( 0.0,  2.0)).rgb;
-          vec3 o = tapAt(fp + vec2( 1.0,  2.0)).rgb;
-
-          vec3 f = f4.rgb, g = g4.rgb, j = j4.rgb, k = k4.rgb;
-          float lb = luma(b), lc = luma(c), le = luma(e), lf = luma(f);
-          float lg = luma(g), lh = luma(h), li = luma(i), lj = luma(j);
-          float lk = luma(k), ll = luma(l), ln = luma(n), lo = luma(o);
-
-          vec2 dir = vec2(0.0);
-          float lenAcc = 0.0;
-
-          float w0 = (1.0 - sub.x) * (1.0 - sub.y);
-          float dc0 = lg - le, db0 = lj - lb;
-          dir += vec2(dc0, db0) * w0;
-          lenAcc += (clamp(abs(dc0) / max(max(abs(lg - lf), abs(lf - le)), 1e-5), 0.0, 1.0) +
-                     clamp(abs(db0) / max(max(abs(lj - lf), abs(lf - lb)), 1e-5), 0.0, 1.0)) * 0.5 * w0;
-
-          float w1 = sub.x * (1.0 - sub.y);
-          float dc1 = lh - lf, db1 = lk - lc;
-          dir += vec2(dc1, db1) * w1;
-          lenAcc += (clamp(abs(dc1) / max(max(abs(lh - lg), abs(lg - lf)), 1e-5), 0.0, 1.0) +
-                     clamp(abs(db1) / max(max(abs(lk - lg), abs(lg - lc)), 1e-5), 0.0, 1.0)) * 0.5 * w1;
-
-          float w2 = (1.0 - sub.x) * sub.y;
-          float dc2 = lk - li, db2 = ln - lf;
-          dir += vec2(dc2, db2) * w2;
-          lenAcc += (clamp(abs(dc2) / max(max(abs(lk - lj), abs(lj - li)), 1e-5), 0.0, 1.0) +
-                     clamp(abs(db2) / max(max(abs(ln - lj), abs(lj - lf)), 1e-5), 0.0, 1.0)) * 0.5 * w2;
-
-          float w3 = sub.x * sub.y;
-          float dc3 = ll - lj, db3 = lo - lg;
-          dir += vec2(dc3, db3) * w3;
-          lenAcc += (clamp(abs(dc3) / max(max(abs(ll - lk), abs(lk - lj)), 1e-5), 0.0, 1.0) +
-                     clamp(abs(db3) / max(max(abs(lo - lk), abs(lk - lg)), 1e-5), 0.0, 1.0)) * 0.5 * w3;
-
-          float dLen2 = dot(dir, dir);
-          dir = dLen2 < 1e-6 ? vec2(1.0, 0.0) : dir * inversesqrt(dLen2);
-
-          float lS = clamp(lenAcc * lenAcc, 0.0, 1.0);
-          float stretch = 1.0 / max(max(abs(dir.x), abs(dir.y)), 0.01);
-          vec2 len2 = vec2(1.0 + (stretch - 1.0) * lS, 1.0 - 0.5 * lS);
-          float lob = 0.5 + ((0.25 - 0.04) - 0.5) * lS;
-          float clp = 1.0 / max(lob, 0.01);
-
-          vec3 aC = vec3(0.0);
-          float aW = 0.0;
-          accumTap(aC, aW, vec2( 0.0, -1.0) - sub, dir, len2, lob, clp, b);
-          accumTap(aC, aW, vec2( 1.0, -1.0) - sub, dir, len2, lob, clp, c);
-          accumTap(aC, aW, vec2(-1.0,  0.0) - sub, dir, len2, lob, clp, e);
-          accumTap(aC, aW, vec2( 0.0,  0.0) - sub, dir, len2, lob, clp, f);
-          accumTap(aC, aW, vec2( 1.0,  0.0) - sub, dir, len2, lob, clp, g);
-          accumTap(aC, aW, vec2( 2.0,  0.0) - sub, dir, len2, lob, clp, h);
-          accumTap(aC, aW, vec2(-1.0,  1.0) - sub, dir, len2, lob, clp, i);
-          accumTap(aC, aW, vec2( 0.0,  1.0) - sub, dir, len2, lob, clp, j);
-          accumTap(aC, aW, vec2( 1.0,  1.0) - sub, dir, len2, lob, clp, k);
-          accumTap(aC, aW, vec2( 2.0,  1.0) - sub, dir, len2, lob, clp, l);
-          accumTap(aC, aW, vec2( 0.0,  2.0) - sub, dir, len2, lob, clp, n);
-          accumTap(aC, aW, vec2( 1.0,  2.0) - sub, dir, len2, lob, clp, o);
-
-          vec3 min4 = min(min(f, g), min(j, k));
-          vec3 max4 = max(max(f, g), max(j, k));
-          vec3 outRgb = clamp(aC / max(aW, 1e-5), min4, max4);
-
-          float aTop = mix(f4.a, g4.a, sub.x);
-          float aBot = mix(j4.a, k4.a, sub.x);
-          gl_FragColor = vec4(clamp(outRgb, 0.0, 1.0), mix(aTop, aBot, sub.y));
-        }
-      `;
-
-      // Fixed hitMax clamp bug (`min(..., -1e-5)` instead of `max(...)`) to properly stop white halos!
-      const GL_RCAS = `${GL_PREC}
-        uniform sampler2D uTex;
-        uniform vec2 uTexel;
-        uniform float uStrength;
-        varying vec2 vUv;
-
-        float luma(vec3 c) { return dot(c, vec3(0.25, 0.50, 0.25)); }
-
-        void main() {
-          vec4 m4 = texture2D(uTex, vUv);
-          vec3 m = m4.rgb;
-          vec3 n = texture2D(uTex, vUv + vec2( 0.0,       uTexel.y)).rgb;
-          vec3 s = texture2D(uTex, vUv + vec2( 0.0,      -uTexel.y)).rgb;
-          vec3 w = texture2D(uTex, vUv + vec2(-uTexel.x,  0.0)).rgb;
-          vec3 e = texture2D(uTex, vUv + vec2( uTexel.x,  0.0)).rgb;
-
-          float ln = luma(n), ls = luma(s), lw = luma(w), le = luma(e), lm = luma(m);
-          float mn = min(min(min(ln, ls), min(lw, le)), lm);
-          float mx = max(max(max(ln, ls), max(lw, le)), lm);
-
-          float hitMin = mn / max(4.0 * mx, 1e-5);
-          float hitMax = (1.0 - mx) / min(4.0 * mn - 4.0, -1e-5);
-          float lobeRGB = max(-hitMin, hitMax);
-          float sharp = clamp(-0.1875 * (0.25 + uStrength * 0.9), -0.22, -0.02);
-          float lobe = max(-0.1875, min(lobeRGB, 0.0)) * (-sharp / 0.1875);
-
-          float nz = 0.25 * (ln + ls + lw + le) - lm;
-          float maxDiff = max(mx - mn, 1e-4);
-          float noiseFade = 1.0 - 0.5 * clamp(abs(nz) / maxDiff, 0.0, 1.0);
-          lobe *= noiseFade;
-
-          vec3 col = (m + lobe * (n + s + w + e)) / max(1.0 + 4.0 * lobe, 1e-5);
-          gl_FragColor = vec4(clamp(col, 0.0, 1.0), m4.a);
-        }
-      `;
-
-      const GL_SGSR = `${GL_PREC}
-        uniform sampler2D uTex;
-        uniform vec2 uSrcSize;
-        uniform vec2 uTexel;
-        uniform float uStrength;
-        varying vec2 vUv;
-
-        float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
-
-        void main() {
-          vec4 base = texture2D(uTex, vUv);
-          vec2 pos = vUv * uSrcSize - 0.5;
-          vec2 f = fract(pos);
-
-          vec3 nw = texture2D(uTex, vUv + vec2(-0.5, -0.5) * uTexel).rgb;
-          vec3 ne = texture2D(uTex, vUv + vec2( 0.5, -0.5) * uTexel).rgb;
-          vec3 sw = texture2D(uTex, vUv + vec2(-0.5,  0.5) * uTexel).rgb;
-          vec3 se = texture2D(uTex, vUv + vec2( 0.5,  0.5) * uTexel).rgb;
-
-          vec3 up = texture2D(uTex, vUv + vec2( 0.0, -uTexel.y)).rgb;
-          vec3 dn = texture2D(uTex, vUv + vec2( 0.0,  uTexel.y)).rgb;
-          vec3 lt = texture2D(uTex, vUv + vec2(-uTexel.x,  0.0)).rgb;
-          vec3 rt = texture2D(uTex, vUv + vec2( uTexel.x,  0.0)).rgb;
-
-          float lnw = luma(nw), lne = luma(ne), lsw = luma(sw), lse = luma(se);
-          float lAvg = (luma(up) + luma(dn) + luma(lt) + luma(rt)) * 0.25;
-          float lm = luma(base.rgb);
-
-          float dDiag1 = abs(lnw - lse);
-          float dDiag2 = abs(lne - lsw);
-          vec3 diagBias = dDiag1 < dDiag2 ? (nw + se) * 0.5 : (ne + sw) * 0.5;
-
-          float edgeMag = max(abs(lne - lsw), abs(lnw - lse));
-          float edgeMix = smoothstep(0.04, 0.28, edgeMag) * 0.28;
-          vec3 col = mix(base.rgb, diagBias, edgeMix);
-
-          float gain = mix(0.6, 2.2, uStrength);
-          float maxBoost = mix(0.04, 0.14, uStrength);
-          float detail = (lm - lAvg) * gain;
-          float std = max(max(lnw, lne), max(lsw, lse)) - min(min(lnw, lne), min(lsw, lse));
-          float gate = smoothstep(0.015, 0.10, std);
-          detail = clamp(detail * gate, -maxBoost, maxBoost);
-
-          float subW = 1.0 - abs(f.x - 0.5) * 0.5 - abs(f.y - 0.5) * 0.5;
-          col += detail * subW;
-
-          gl_FragColor = vec4(clamp(col, 0.0, 1.0), base.a);
-        }
-      `;
-
-      const GL_BILATERAL_5 = `${GL_PREC}
-        uniform sampler2D uTex;
-        uniform vec2 uTexel;
-        uniform float uStrength;
-        varying vec2 vUv;
-
-        void main() {
-          vec4 mc4 = texture2D(uTex, vUv);
-          vec3 mc = mc4.rgb;
-          float sigmaColor = mix(0.045, 0.095, uStrength);
-          float invC2 = 1.0 / max(2.0 * sigmaColor * sigmaColor, 1e-5);
-          float invS2 = 1.0 / (2.0 * 1.55 * 1.55);
-
-          vec3 sum = vec3(0.0);
-          float wSum = 0.0;
-          for (int y = -2; y <= 2; y++) {
-            for (int x = -2; x <= 2; x++) {
-              vec3 s = texture2D(uTex, vUv + vec2(float(x), float(y)) * uTexel).rgb;
-              vec3 diff = s - mc;
-              float dist2 = float(x * x + y * y);
-              float col2 = dot(diff, diff) * 0.3333;
-              float w = exp(-dist2 * invS2 - col2 * invC2);
-              sum += s * w;
-              wSum += w;
-            }
-          }
-          gl_FragColor = vec4(clamp(sum / max(wSum, 1e-5), 0.0, 1.0), mc4.a);
-        }
-      `;
-
-      // Fused Catmull-Rom 16-tap + inline Contrast-Adaptive Sharpen (eliminates extra 4K FBO pass!)
-      const GL_CATMULL_CAS = `${GL_PREC}
-        uniform sampler2D uTex;
-        uniform vec2 uSrcSize;
-        uniform float uStrength;
-        varying vec2 vUv;
-
-        float catmullW(float x) {
-          float ax = abs(x);
-          if (ax <= 1.0) return 1.5 * ax * ax * ax - 2.5 * ax * ax + 1.0;
-          if (ax < 2.0)  return -0.5 * ax * ax * ax + 2.5 * ax * ax - 4.0 * ax + 2.0;
-          return 0.0;
-        }
-
-        vec4 tap(vec2 px) {
-          return texture2D(uTex, (clamp(px, vec2(0.0), uSrcSize - 1.0) + 0.5) / uSrcSize);
-        }
-
-        void main() {
-          vec2 pos = vUv * uSrcSize - 0.5;
-          vec2 base = floor(pos);
-          vec2 f = pos - base;
-
-          vec3 col = vec3(0.0);
-          float alpha = 0.0;
-          float wSum = 0.0;
-          vec3 mn = vec3(1.0);
-          vec3 mx = vec3(0.0);
-          vec3 avg4 = vec3(0.0);
-
-          for (int y = -1; y <= 2; y++) {
-            float wy = catmullW(float(y) - f.y);
-            for (int x = -1; x <= 2; x++) {
-              float wx = catmullW(float(x) - f.x);
-              float w = wx * wy;
-              vec4 t = tap(base + vec2(float(x), float(y)));
-              col += t.rgb * w;
-              alpha += t.a * w;
-              wSum += w;
-              if (x >= 0 && x <= 1 && y >= 0 && y <= 1) {
-                mn = min(mn, t.rgb);
-                mx = max(mx, t.rgb);
-                avg4 += t.rgb * 0.25;
-              }
-            }
-          }
-          col /= max(wSum, 1e-5);
-          alpha = clamp(alpha / max(wSum, 1e-5), 0.0, 1.0);
-
-          float pad = mix(0.008, 0.04, uStrength);
-          col = clamp(col, mn - pad, mx + pad);
-
-          // Inline adaptive sharpening with zero extra texture fetches or 4K FBO
-          float contrast = max(max(mx.r - mn.r, mx.g - mn.g), mx.b - mn.b);
-          float gate = smoothstep(0.015, 0.14, contrast);
-          float sharpAmt = mix(0.18, 0.85, uStrength) * gate;
-          col = clamp(col + (col - avg4) * sharpAmt, mn - pad, mx + pad);
-
-          // Subtle micro-contrast lift
-          float amt = mix(0.03, 0.12, uStrength);
-          vec3 curve = col * col * (3.0 - 2.0 * col);
-          col = mix(col, curve, amt);
-
-          gl_FragColor = vec4(clamp(col, 0.0, 1.0), alpha);
-        }
-      `;
-
-      function compileGlShader(gl, type, source) {
-        const shader = gl.createShader(type);
-        gl.shaderSource(shader, source);
-        gl.compileShader(shader);
-        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-          const msg = gl.getShaderInfoLog(shader) || 'Shader compile failed';
-          gl.deleteShader(shader);
-          throw new Error(msg);
-        }
-        return shader;
-      }
-
-      /**
-       * Persistent reusable WebGL context + cached shader program entries.
-       * Eliminates recompiling duplicate shaders & creating/destroying contexts on every run!
-       */
-      function ensureGlEngine() {
-        if (state.glEngine && !state.glEngine.lost) {
-          return state.glEngine;
-        }
-        const canvas = document.createElement('canvas');
-        const gl = canvas.getContext('webgl', {
-          alpha: true,
-          antialias: false,
-          preserveDrawingBuffer: true,
-          premultipliedAlpha: false
-        }) || canvas.getContext('experimental-webgl', { preserveDrawingBuffer: true });
-
-        if (!gl) {
-          throw new Error('เบราว์เซอร์ไม่สามารถเปิด WebGL ได้ ลองเลือกโหมด Lanczos-3 แทนนะครับ');
-        }
-
-        const vs = compileGlShader(gl, gl.VERTEX_SHADER, GL_VERT_SRC);
-        const quadBuf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-
-        const engine = {
-          canvas,
-          gl,
-          vs,
-          quadBuf,
-          programs: new Map(),
-          lost: false
-        };
-
-        canvas.addEventListener('webglcontextlost', (e) => {
-          e.preventDefault();
-          engine.lost = true;
-          engine.programs.clear();
-          if (state.glEngine === engine) state.glEngine = null;
-        }, false);
-
-        state.glEngine = engine;
-        return engine;
-      }
-
-      function getCachedProgram(engine, fragSource) {
-        const cached = engine.programs.get(fragSource);
-        if (cached) return cached;
-
-        const { gl, vs } = engine;
-        const fs = compileGlShader(gl, gl.FRAGMENT_SHADER, fragSource);
-        const prog = gl.createProgram();
-        gl.attachShader(prog, vs);
-        gl.attachShader(prog, fs);
-        gl.linkProgram(prog);
-        gl.deleteShader(fs);
-
-        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-          const msg = gl.getProgramInfoLog(prog) || 'Program link failed';
-          gl.deleteProgram(prog);
-          throw new Error(msg);
-        }
-
-        const entry = {
-          prog,
-          aPos: gl.getAttribLocation(prog, 'aPos'),
-          uTex: gl.getUniformLocation(prog, 'uTex'),
-          uTexel: gl.getUniformLocation(prog, 'uTexel'),
-          uSrcSize: gl.getUniformLocation(prog, 'uSrcSize'),
-          uDstSize: gl.getUniformLocation(prog, 'uDstSize'),
-          uStrength: gl.getUniformLocation(prog, 'uStrength')
-        };
-        engine.programs.set(fragSource, entry);
-        return entry;
-      }
-
-      function createGlTexture(gl, w, h, sourceCanvas) {
-        const tex = gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        if (sourceCanvas) {
-          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sourceCanvas);
-        } else {
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-        }
-        return tex;
-      }
-
-      async function bleedAlphaAsync(srcCanvas, srcW, srcH, passes, jobId) {
-        const imgData = srcCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, srcW, srcH);
-        const copy = new Uint8ClampedArray(imgData.data);
-        try {
-          const res = await runCpuWorkerTask(
-            { type: 'bleed', buffer: copy.buffer, width: srcW, height: srcH, passes },
-            [copy.buffer],
-            jobId
-          );
-          if (res) return new Uint8ClampedArray(res.buffer);
-        } catch (err) {
-          if (err && err.name === 'AbortError') throw err;
-        }
-        // Fallback main thread alpha bleed
-        return bleedTransparentPixelsMain(imgData.data, srcW, srcH, passes);
-      }
-
-      async function bleedTransparentPixelsMain(rgba, width, height, passes = 3) {
-        const out = new Uint8ClampedArray(rgba);
-        for (let p = 0; p < passes; p++) {
-          const src = new Uint8ClampedArray(out);
-          let changed = false;
-          for (let y = 0; y < height; y++) {
-            const row = y * width;
-            const y0 = y > 0 ? y - 1 : 0;
-            const y1 = y < height - 1 ? y + 1 : height - 1;
-            for (let x = 0; x < width; x++) {
-              const idx = (row + x) * 4;
-              if (src[idx + 3] > 0) continue;
-              let r = 0, g = 0, b = 0, count = 0;
-              const x0 = x > 0 ? x - 1 : 0;
-              const x1 = x < width - 1 ? x + 1 : width - 1;
-              for (let ny = y0; ny <= y1; ny++) {
-                const nRow = ny * width;
-                for (let nx = x0; nx <= x1; nx++) {
-                  const nIdx = (nRow + nx) * 4;
-                  if (src[nIdx + 3] > 0) {
-                    r += src[nIdx]; g += src[nIdx + 1]; b += src[nIdx + 2]; count++;
-                  }
-                }
-              }
-              if (count > 0) {
-                out[idx] = (r / count) | 0;
-                out[idx + 1] = (g / count) | 0;
-                out[idx + 2] = (b / count) | 0;
-                out[idx + 3] = 255;
-                changed = true;
-              }
-            }
-          }
-          if (!changed) break;
-          await nextFrame();
-        }
-        return out;
-      }
-
-      async function runWebGLShaderEngine(mode, srcCanvas, scale, strength01, jobId) {
-        const srcW = srcCanvas.width;
-        const srcH = srcCanvas.height;
-        const dstW = srcW * scale;
-        const dstH = srcH * scale;
-
-        const engine = ensureGlEngine();
-        const { gl, canvas: glCanvas, quadBuf } = engine;
-        glCanvas.width = dstW;
-        glCanvas.height = dstH;
-
-        const textures = [];
-        const fbos = [];
-
-        const makeTarget = (w, h) => {
-          const tex = createGlTexture(gl, w, h, null);
-          const fbo = gl.createFramebuffer();
-          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-          textures.push(tex);
-          fbos.push(fbo);
-          return { tex, fbo, w, h };
-        };
-
-        // Fixed bug: now properly uses tuned strength (`sTune`) instead of ignoring anime/photo toggle!
-        const sTune = state.selectedModel === 'anime'
-          ? Math.min(1, strength01 * 1.12)
-          : Math.max(0.08, strength01 * 0.85);
-
-        const runPass = (fragSrc, inTex, outTarget, inW, inH, outW, outH) => {
-          const entry = getCachedProgram(engine, fragSrc);
-          gl.useProgram(entry.prog);
-          gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
-          gl.enableVertexAttribArray(entry.aPos);
-          gl.vertexAttribPointer(entry.aPos, 2, gl.FLOAT, false, 0, 0);
-
-          gl.activeTexture(gl.TEXTURE0);
-          gl.bindTexture(gl.TEXTURE_2D, inTex);
-          if (entry.uTex) gl.uniform1i(entry.uTex, 0);
-          if (entry.uTexel) gl.uniform2f(entry.uTexel, 1 / inW, 1 / inH);
-          if (entry.uSrcSize) gl.uniform2f(entry.uSrcSize, inW, inH);
-          if (entry.uDstSize) gl.uniform2f(entry.uDstSize, outW, outH);
-          if (entry.uStrength) gl.uniform1f(entry.uStrength, sTune);
-
-          gl.bindFramebuffer(gl.FRAMEBUFFER, outTarget ? outTarget.fbo : null);
-          gl.viewport(0, 0, outW, outH);
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        };
-
-        try {
-          let inputForGl = srcCanvas;
-          if (state.hasAlpha) {
-            const tmp = document.createElement('canvas');
-            tmp.width = srcW; tmp.height = srcH;
-            const passes = srcW * srcH > 500000 ? 2 : 3;
-            const bled = await bleedAlphaAsync(srcCanvas, srcW, srcH, passes, jobId);
-            tmp.getContext('2d').putImageData(new ImageData(bled, srcW, srcH), 0, 0);
-            inputForGl = tmp;
-          }
-
-          if (jobId !== state.jobId) return null;
-          const srcTex = createGlTexture(gl, srcW, srcH, inputForGl);
-          textures.push(srcTex);
-
-          if (mode === 'webgl-anime4k') {
-            setProgress(25, 'Anime4K Pro • ล้างนอยส์ขอบเส้น...', '0 MB • Cached WebGL Shader');
-            await nextFrame();
-            const tRestore = makeTarget(srcW, srcH);
-            runPass(GL_ANIME4K_RESTORE, srcTex, tRestore, srcW, srcH, srcW, srcH);
-
-            if (jobId !== state.jobId) return null;
-            const w2 = srcW * 2, h2 = srcH * 2;
-            setProgress(52, 'Anime4K Pro • ดันขอบเส้นคม 2×...', '0 MB • Push-Grad Anti-Ring');
-            await nextFrame();
-            const tPush1 = makeTarget(w2, h2);
-            runPass(GL_ANIME4K_PUSH, tRestore.tex, tPush1, srcW, srcH, w2, h2);
-
-            if (scale === 4) {
-              if (jobId !== state.jobId) return null;
-              setProgress(78, 'Anime4K Pro • ยกระดับเป็น 4× UHD...', '0 MB • Pass 2 + RCAS');
-              await nextFrame();
-              const tPush2 = makeTarget(dstW, dstH);
-              runPass(GL_ANIME4K_PUSH, tPush1.tex, tPush2, w2, h2, dstW, dstH);
-              runPass(GL_RCAS, tPush2.tex, null, dstW, dstH, dstW, dstH);
-            } else {
-              setProgress(82, 'Anime4K Pro • เก็บรายละเอียดขั้นสุดท้าย...', '0 MB • RCAS Polish');
-              await nextFrame();
-              runPass(GL_RCAS, tPush1.tex, null, w2, h2, dstW, dstH);
-            }
-          } else if (mode === 'webgl-fsr') {
-            const w2 = srcW * 2, h2 = srcH * 2;
-            setProgress(35, 'AMD FSR 1.0 • ขยาย EASU 2×...', '0 MB • Cached Edge-Adaptive');
-            await nextFrame();
-            const tEasu1 = makeTarget(w2, h2);
-            runPass(GL_FSR_EASU, srcTex, tEasu1, srcW, srcH, w2, h2);
-
-            if (scale === 4) {
-              if (jobId !== state.jobId) return null;
-              setProgress(66, 'AMD FSR 1.0 • ขยาย EASU 4× UHD...', '0 MB • Stage 2');
-              await nextFrame();
-              const tEasu2 = makeTarget(dstW, dstH);
-              runPass(GL_FSR_EASU, tEasu1.tex, tEasu2, w2, h2, dstW, dstH);
-              setProgress(86, 'AMD FSR 1.0 • เสริมความคม RCAS...', '0 MB • Contrast Adaptive');
-              await nextFrame();
-              runPass(GL_RCAS, tEasu2.tex, null, dstW, dstH, dstW, dstH);
-            } else {
-              setProgress(80, 'AMD FSR 1.0 • เสริมความคม RCAS...', '0 MB • Contrast Adaptive');
-              await nextFrame();
-              runPass(GL_RCAS, tEasu1.tex, null, w2, h2, dstW, dstH);
-            }
-          } else if (mode === 'webgl-sgsr') {
-            setProgress(48, 'SGSR Mobile • เร่งสปีด Pass เดียว...', '0 MB • Cached Qualcomm Shader');
-            await nextFrame();
-            runPass(GL_SGSR, srcTex, null, srcW, srcH, dstW, dstH);
-          } else if (mode === 'webgl-cas') {
-            setProgress(32, 'Photo Restore • ลดนอยส์ Bilateral 5×5...', '0 MB • Edge-Preserving');
-            await nextFrame();
-            const tDenoise = makeTarget(srcW, srcH);
-            runPass(GL_BILATERAL_5, srcTex, tDenoise, srcW, srcH, srcW, srcH);
-
-            if (jobId !== state.jobId) return null;
-            setProgress(74, 'Photo Restore • Catmull-Rom + Fused CAS...', '0 MB • ลด Pass 4K แล้ว!');
-            await nextFrame();
-            // Output straight to backbuffer — saves an entire 4K FBO (~67 MB VRAM) and 1 full pass!
-            runPass(GL_CATMULL_CAS, tDenoise.tex, null, srcW, srcH, dstW, dstH);
-          }
-
-          // No gl.finish() stall! Direct compositor blit via drawImage reads the flushed frame.
-          const outCanvas = document.createElement('canvas');
-          outCanvas.width = dstW;
-          outCanvas.height = dstH;
-          const outCtx = outCanvas.getContext('2d');
-          outCtx.drawImage(glCanvas, 0, 0);
-
-          if (state.hasAlpha) {
-            applyAlphaMask(outCanvas, srcCanvas);
-          }
-          // Shrink persistent GL backbuffer immediately to release huge VRAM after finishing
-          glCanvas.width = 1;
-          glCanvas.height = 1;
-          return outCanvas;
-        } finally {
-          for (const t of textures) { try { gl.deleteTexture(t); } catch (_) {} }
-          for (const f of fbos) { try { gl.deleteFramebuffer(f); } catch (_) {} }
-          try { gl.bindFramebuffer(gl.FRAMEBUFFER, null); } catch (_) {}
-          if (glCanvas.width > 1 || glCanvas.height > 1) {
-            glCanvas.width = 1;
-            glCanvas.height = 1;
-          }
-        }
-      }
-
-      function applyAlphaMask(outCanvas, srcCanvas) {
-        const dstW = outCanvas.width;
-        const dstH = outCanvas.height;
-        const aCanvas = document.createElement('canvas');
-        aCanvas.width = dstW;
-        aCanvas.height = dstH;
-        const aCtx = aCanvas.getContext('2d');
-        aCtx.imageSmoothingEnabled = true;
-        aCtx.imageSmoothingQuality = 'high';
-        aCtx.drawImage(srcCanvas, 0, 0, dstW, dstH);
-        const outCtx = outCanvas.getContext('2d');
-        outCtx.globalCompositeOperation = 'destination-in';
-        outCtx.drawImage(aCanvas, 0, 0);
-        outCtx.globalCompositeOperation = 'source-over';
-      }
-
-      // =========================================================================
-      // 7. ZERO-DATA CPU ENGINES (Web Worker First + Safe Main-Thread Fallback)
-      // =========================================================================
-      async function runLanczos3Engine(srcCanvas, scale, strength01, jobId) {
-        const srcW = srcCanvas.width;
-        const srcH = srcCanvas.height;
-        const imgData = srcCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, srcW, srcH);
-
-        // Try off-main-thread Web Worker first (60 FPS UI & faster raw loop!)
-        const copy = new Uint8ClampedArray(imgData.data);
-        try {
-          const workerRes = await runCpuWorkerTask(
-            { type: 'lanczos3', buffer: copy.buffer, width: srcW, height: srcH, scale, strength01 },
-            [copy.buffer],
-            jobId
-          );
-          if (workerRes) {
-            const outCanvas = document.createElement('canvas');
-            outCanvas.width = workerRes.width;
-            outCanvas.height = workerRes.height;
-            outCanvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(workerRes.buffer), workerRes.width, workerRes.height), 0, 0);
-            return outCanvas;
-          }
-        } catch (err) {
-          if (err && err.name === 'AbortError') throw err;
-          console.warn('[Gemini UHD] Lanczos worker fallback:', err);
-        }
-
-        // Safe main-thread fallback (with yielding in Unsharp Mask too!)
-        return runLanczos3MainFallback(imgData.data, srcW, srcH, scale, strength01, jobId);
-      }
-
-      function sinc(x) {
-        if (Math.abs(x) < 1e-8) return 1;
-        const px = Math.PI * x;
-        return Math.sin(px) / px;
-      }
-
-      function precomputeLanczosWeightsMain(srcLen, dstLen, a = 3) {
-        const scale = srcLen / dstLen;
-        const support = a * Math.max(1, scale);
-        const rows = new Array(dstLen);
-        for (let i = 0; i < dstLen; i++) {
-          const center = (i + 0.5) * scale - 0.5;
-          const left = Math.max(0, Math.floor(center - support));
-          const right = Math.min(srcLen - 1, Math.ceil(center + support));
-          const idx = [], w = [];
-          let sum = 0;
-          for (let j = left; j <= right; j++) {
-            const x = (j - center) / Math.max(1, scale);
-            const val = Math.abs(x) >= a ? 0 : sinc(x) * sinc(x / a);
-            if (val !== 0) { idx.push(j); w.push(val); sum += val; }
-          }
-          const inv = sum !== 0 ? 1 / sum : 1;
-          for (let k = 0; k < w.length; k++) w[k] *= inv;
-          rows[i] = { idx, w };
-        }
-        return rows;
-      }
-
-      async function runLanczos3MainFallback(srcData, srcW, srcH, scale, strength01, jobId) {
-        const dstW = srcW * scale;
-        const dstH = srcH * scale;
-        const wx = precomputeLanczosWeightsMain(srcW, dstW, 3);
-        const wy = precomputeLanczosWeightsMain(srcH, dstH, 3);
-
-        const horiz = new Float32Array(dstW * srcH * 4);
-        for (let y = 0; y < srcH; y++) {
-          if ((y & 31) === 0) {
-            if (jobId !== state.jobId) return null;
-            setProgress(12 + (y / srcH) * 34, 'Lanczos-3 • แนวนอน...', `แถว ${y + 1} / ${srcH}`);
-            await nextFrame();
-          }
-          const sRow = y * srcW * 4, dRow = y * dstW * 4;
-          for (let x = 0; x < dstW; x++) {
-            const { idx, w } = wx[x];
-            let r = 0, g = 0, b = 0, a = 0;
-            for (let k = 0; k < idx.length; k++) {
-              const si = sRow + idx[k] * 4, wk = w[k];
-              r += srcData[si] * wk; g += srcData[si + 1] * wk;
-              b += srcData[si + 2] * wk; a += srcData[si + 3] * wk;
-            }
-            const di = dRow + x * 4;
-            horiz[di] = r; horiz[di + 1] = g; horiz[di + 2] = b; horiz[di + 3] = a;
-          }
-        }
-
-        const outCanvas = document.createElement('canvas');
-        outCanvas.width = dstW; outCanvas.height = dstH;
-        const outCtx = outCanvas.getContext('2d');
-        const outImg = outCtx.createImageData(dstW, dstH);
-        const outPx = outImg.data;
-
-        for (let y = 0; y < dstH; y++) {
-          if ((y & 31) === 0) {
-            if (jobId !== state.jobId) return null;
-            setProgress(48 + (y / dstH) * 34, 'Lanczos-3 • แนวตั้ง...', `แถว ${y + 1} / ${dstH}`);
-            await nextFrame();
-          }
-          const { idx, w } = wy[y];
-          const dRow = y * dstW * 4;
-          for (let x = 0; x < dstW; x++) {
-            let r = 0, g = 0, b = 0, a = 0;
-            for (let k = 0; k < idx.length; k++) {
-              const si = (idx[k] * dstW + x) * 4, wk = w[k];
-              r += horiz[si] * wk; g += horiz[si + 1] * wk;
-              b += horiz[si + 2] * wk; a += horiz[si + 3] * wk;
-            }
-            const di = dRow + x * 4;
-            outPx[di] = r < 0 ? 0 : r > 255 ? 255 : (r + 0.5) | 0;
-            outPx[di + 1] = g < 0 ? 0 : g > 255 ? 255 : (g + 0.5) | 0;
-            outPx[di + 2] = b < 0 ? 0 : b > 255 ? 255 : (b + 0.5) | 0;
-            outPx[di + 3] = a < 0 ? 0 : a > 255 ? 255 : (a + 0.5) | 0;
-          }
-        }
-
-        const amount = strength01 * 0.65;
-        if (amount > 0.05) {
-          const copy = new Uint8ClampedArray(outPx);
-          const stride = dstW * 4;
-          for (let y = 1; y < dstH - 1; y++) {
-            if ((y & 63) === 0) {
-              if (jobId !== state.jobId) return null;
-              setProgress(83 + (y / dstH) * 15, 'Lanczos-3 • เสริมความคมขอบภาพ...', '0 MB • Smart Unsharp');
-              await nextFrame();
-            }
-            const row = y * stride;
-            for (let x = 1; x < dstW - 1; x++) {
-              const i = row + x * 4;
-              for (let c = 0; c < 3; c++) {
-                const v0 = copy[i + c];
-                const blur = (copy[i - stride + c] + copy[i + stride + c] + copy[i - 4 + c] + copy[i + 4 + c]) * 0.25;
-                const diff = v0 - blur;
-                if (diff > 4 || diff < -4) {
-                  const v = v0 + diff * amount;
-                  outPx[i + c] = v < 0 ? 0 : v > 255 ? 255 : (v + 0.5) | 0;
-                }
-              }
-            }
-          }
-        }
-
-        outCtx.putImageData(outImg, 0, 0);
-        return outCanvas;
-      }
-
-      async function runPixelEpxEngine(srcCanvas, scale, strength01, jobId) {
-        const srcW = srcCanvas.width;
-        const srcH = srcCanvas.height;
-        const raw = srcCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, srcW, srcH);
-        const copy = new Uint8ClampedArray(raw.data);
-        try {
-          const workerRes = await runCpuWorkerTask(
-            { type: 'epx', buffer: copy.buffer, width: srcW, height: srcH, scale, strength01 },
-            [copy.buffer],
-            jobId
-          );
-          if (workerRes) {
-            const outCanvas = document.createElement('canvas');
-            outCanvas.width = workerRes.width;
-            outCanvas.height = workerRes.height;
-            outCanvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(workerRes.buffer), workerRes.width, workerRes.height), 0, 0);
-            return outCanvas;
-          }
-        } catch (err) {
-          if (err && err.name === 'AbortError') throw err;
-          console.warn('[Gemini UHD] EPX worker fallback:', err);
-        }
-
-        // Fallback main thread EPX
-        const tol = Math.round(strength01 * 28);
-        const runPass = async (srcPx, w, h, t, pStart, pSpan) => {
-          const dw = w * 2, dh = h * 2;
-          const dst = new Uint8ClampedArray(dw * dh * 4);
-          const tol2 = t * t * 3;
-          const eq = (i1, i2) => {
-            const dr = srcPx[i1] - srcPx[i2], dg = srcPx[i1 + 1] - srcPx[i2 + 1];
-            const db = srcPx[i1 + 2] - srcPx[i2 + 2], da = srcPx[i1 + 3] - srcPx[i2 + 3];
-            return (dr * dr + dg * dg + db * db + da * da) <= tol2;
-          };
-          for (let y = 0; y < h; y++) {
-            if ((y & 63) === 0) {
-              if (jobId !== state.jobId) return null;
-              setProgress(pStart + (y / h) * pSpan, 'EPX / Scale2x • ขยายพิกเซล...', `แถว ${y + 1} / ${h}`);
-              await nextFrame();
-            }
-            const yU = y > 0 ? y - 1 : 0, yD = y < h - 1 ? y + 1 : h - 1;
-            for (let x = 0; x < w; x++) {
-              const xL = x > 0 ? x - 1 : 0, xR = x < w - 1 ? x + 1 : w - 1;
-              const p = (y * w + x) * 4, a = (yU * w + x) * 4, b = (y * w + xR) * 4;
-              const c = (y * w + xL) * 4, d = (yD * w + x) * 4;
-              const ca = eq(c, a), cd = eq(c, d), ab = eq(a, b), bd = eq(b, d);
-              const p1 = (ca && !cd && !ab) ? a : p, p2 = (ab && !ca && !bd) ? b : p;
-              const p3 = (cd && !bd && !ca) ? c : p, p4 = (bd && !ab && !cd) ? d : p;
-              const o0 = (y * 2 * dw + x * 2) * 4, o1 = ((y * 2 + 1) * dw + x * 2) * 4;
-              dst[o0] = srcPx[p1]; dst[o0 + 1] = srcPx[p1 + 1]; dst[o0 + 2] = srcPx[p1 + 2]; dst[o0 + 3] = srcPx[p1 + 3];
-              dst[o0 + 4] = srcPx[p2]; dst[o0 + 5] = srcPx[p2 + 1]; dst[o0 + 6] = srcPx[p2 + 2]; dst[o0 + 7] = srcPx[p2 + 3];
-              dst[o1] = srcPx[p3]; dst[o1 + 1] = srcPx[p3 + 1]; dst[o1 + 2] = srcPx[p3 + 2]; dst[o1 + 3] = srcPx[p3 + 3];
-              dst[o1 + 4] = srcPx[p4]; dst[o1 + 5] = srcPx[p4 + 1]; dst[o1 + 6] = srcPx[p4 + 2]; dst[o1 + 7] = srcPx[p4 + 3];
-            }
-          }
-          return { data: dst, width: dw, height: dh };
-        };
-        const s1 = await runPass(raw.data, srcW, srcH, tol, 10, scale === 4 ? 38 : 84);
-        if (!s1) return null;
-        let out = s1;
-        if (scale === 4) {
-          out = await runPass(s1.data, s1.width, s1.height, Math.round(tol * 0.7), 50, 44);
-          if (!out) return null;
-        }
-        const outCanvas = document.createElement('canvas');
-        outCanvas.width = out.width; outCanvas.height = out.height;
-        outCanvas.getContext('2d').putImageData(new ImageData(out.data, out.width, out.height), 0, 0);
-        return outCanvas;
-      }
-
-      async function runNearestEngine(srcCanvas, scale) {
-        setProgress(50, 'Nearest Crisp • ขยายพิกเซลคมดิบ...', '0 MB • Zero Blur');
-        await nextFrame();
-        const outCanvas = document.createElement('canvas');
-        outCanvas.width = srcCanvas.width * scale;
-        outCanvas.height = srcCanvas.height * scale;
-        const ctx = outCanvas.getContext('2d');
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(srcCanvas, 0, 0, outCanvas.width, outCanvas.height);
-        return outCanvas;
       }
 
       // =========================================================================
@@ -3376,7 +1345,7 @@
           try { await withTimeout(caches.delete(CACHE_NAME), 2000, false); } catch (_) {}
         }
         dom.statCache.textContent = 'ล้างแคชโมเดลแล้ว';
-        showNotice('ล้างแคชโมเดล AI และเซสชันใน Worker เรียบร้อยแล้ว (โหมด 0 MB ยังใช้ได้ทันที)', 'info');
+        showNotice('ล้างแคชโมเดล AI และเซสชันใน Worker เรียบร้อยแล้ว', 'info');
       }
 
       async function streamFetchBytes(url, options) {
@@ -3454,7 +1423,7 @@
           return out;
         } catch (err) {
           if (controller.signal.reason && controller.signal.reason.message === 'STALL_TIMEOUT') {
-            throw new Error('การดาวน์โหลดช้าหรือหยุดนิ่งนานเกินไป (ลองสลับไปใช้โหมด 0 MB ไม่กินเน็ตแทนนะครับ)');
+            throw new Error('การดาวน์โหลดช้าหรือหยุดนิ่งนานเกินไป กรุณาตรวจสอบเน็ตแล้วลองใหม่ครับ');
           }
           throw err;
         } finally {
@@ -3548,7 +1517,7 @@
             lastErr = err;
           }
         }
-        throw lastErr || new Error('ไม่สามารถโหลด ONNX Runtime Web ได้ กรุณาลองโหมด 0 MB ไม่กินเน็ตแทนครับ');
+        throw lastErr || new Error('ไม่สามารถโหลด ONNX Runtime Web ได้ กรุณาตรวจสอบเน็ตแล้วลองใหม่ครับ');
       }
 
       async function fetchModelBytes(modelKey, precision, jobId, signal) {
@@ -3599,52 +1568,68 @@
       // =========================================================================
       // 9. AI EXECUTION PLANS (WASM Worker + Main-Thread WebGPU/WebNN/WebGL AI)
       // =========================================================================
-      function buildAiPlans(engineId, modelKey) {
-        const canFp16 = state.shaderF16Supported && MODEL_CATALOG[modelKey].fp16.length > 0;
-        const plans = [];
+      async function bleedAlphaAsync(srcCanvas, srcW, srcH, passes, jobId) {
+        const imgData = srcCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, srcW, srcH);
+        return bleedTransparentPixelsMain(imgData.data, srcW, srcH, passes);
+      }
 
-        if (engineId === 'auto') {
-          if (state.webgpuSupported) {
-            plans.push({ id: 'webgpu', flavor: 'webgpu', precision: canFp16 ? 'fp16' : 'fp32', label: canFp16 ? 'WebGPU FP16' : 'WebGPU FP32' });
+      async function bleedTransparentPixelsMain(rgba, width, height, passes = 3) {
+        const out = new Uint8ClampedArray(rgba);
+        for (let p = 0; p < passes; p++) {
+          const src = new Uint8ClampedArray(out);
+          let changed = false;
+          for (let y = 0; y < height; y++) {
+            const row = y * width;
+            const y0 = y > 0 ? y - 1 : 0;
+            const y1 = y < height - 1 ? y + 1 : height - 1;
+            for (let x = 0; x < width; x++) {
+              const idx = (row + x) * 4;
+              if (src[idx + 3] > 0) continue;
+              let r = 0, g = 0, b = 0, count = 0;
+              const x0 = x > 0 ? x - 1 : 0;
+              const x1 = x < width - 1 ? x + 1 : width - 1;
+              for (let ny = y0; ny <= y1; ny++) {
+                const nRow = ny * width;
+                for (let nx = x0; nx <= x1; nx++) {
+                  const nIdx = (nRow + nx) * 4;
+                  if (src[nIdx + 3] > 0) {
+                    r += src[nIdx]; g += src[nIdx + 1]; b += src[nIdx + 2]; count++;
+                  }
+                }
+              }
+              if (count > 0) {
+                out[idx] = (r / count) | 0;
+                out[idx + 1] = (g / count) | 0;
+                out[idx + 2] = (b / count) | 0;
+                out[idx + 3] = 255;
+                changed = true;
+              }
+            }
           }
-          if (state.webnnSupported) {
-            plans.push({ id: 'webnn-npu', flavor: 'all', precision: 'fp32', label: 'WebNN NPU' });
-          }
-          plans.push({ id: 'wasm', flavor: 'wasm', precision: 'fp32', label: 'WASM CPU Worker' });
-          return plans;
+          if (!changed) break;
+          await nextFrame();
         }
+        return out;
+      }
 
-        if (engineId === 'webgpu-fp16') {
-          if (state.webgpuSupported) plans.push({ id: 'webgpu', flavor: 'webgpu', precision: canFp16 ? 'fp16' : 'fp32', label: canFp16 ? 'WebGPU FP16' : 'WebGPU FP32' });
-          plans.push({ id: 'wasm', flavor: 'wasm', precision: 'fp32', label: 'WASM CPU Worker' });
-          return plans;
-        }
-        if (engineId === 'webgpu-fp32') {
-          if (state.webgpuSupported) plans.push({ id: 'webgpu', flavor: 'webgpu', precision: 'fp32', label: 'WebGPU FP32' });
-          plans.push({ id: 'wasm', flavor: 'wasm', precision: 'fp32', label: 'WASM CPU Worker' });
-          return plans;
-        }
-        if (engineId === 'webnn-npu') {
-          if (state.webnnSupported) plans.push({ id: 'webnn-npu', flavor: 'all', precision: 'fp32', label: 'WebNN NPU' });
-          plans.push({ id: 'wasm', flavor: 'wasm', precision: 'fp32', label: 'WASM CPU Worker' });
-          return plans;
-        }
-        if (engineId === 'webnn-gpu') {
-          if (state.webnnSupported) plans.push({ id: 'webnn-gpu', flavor: 'all', precision: 'fp32', label: 'WebNN GPU' });
-          plans.push({ id: 'wasm', flavor: 'wasm', precision: 'fp32', label: 'WASM CPU Worker' });
-          return plans;
-        }
-        if (engineId === 'webgl-ai') {
-          plans.push({ id: 'webgl', flavor: 'all', precision: 'fp32', label: 'WebGL AI' });
-          plans.push({ id: 'wasm', flavor: 'wasm', precision: 'fp32', label: 'WASM CPU Worker' });
-          return plans;
-        }
-        if (engineId === 'wasm-mt') {
-          plans.push({ id: 'wasm-mt', flavor: 'wasm', precision: 'fp32', label: 'WASM Multi-T Worker' });
-          return plans;
-        }
-        plans.push({ id: 'wasm', flavor: 'wasm', precision: 'fp32', label: 'WASM CPU Worker' });
-        return plans;
+      function applyAlphaMask(outCanvas, srcCanvas) {
+        const dstW = outCanvas.width;
+        const dstH = outCanvas.height;
+        const aCanvas = document.createElement('canvas');
+        aCanvas.width = dstW;
+        aCanvas.height = dstH;
+        const aCtx = aCanvas.getContext('2d');
+        aCtx.imageSmoothingEnabled = true;
+        aCtx.imageSmoothingQuality = 'high';
+        aCtx.drawImage(srcCanvas, 0, 0, dstW, dstH);
+        const outCtx = outCanvas.getContext('2d');
+        outCtx.globalCompositeOperation = 'destination-in';
+        outCtx.drawImage(aCanvas, 0, 0);
+        outCtx.globalCompositeOperation = 'source-over';
+      }
+
+      function buildAiPlans() {
+        return [{ id: 'wasm-mt', flavor: 'wasm', precision: 'fp32', label: 'WASM Multi-T Worker' }];
       }
 
       /**
@@ -3691,6 +1676,8 @@
           }
         }
 
+        if (jobId !== state.jobId) throw new DOMException('Aborted', 'AbortError');
+
         const srcW = srcCanvas.width;
         const srcH = srcCanvas.height;
         const tileSize = getTargetTileSize('wasm');
@@ -3703,6 +1690,7 @@
           rgbSource = new Uint8ClampedArray(srcCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, srcW, srcH).data);
         }
         transferList.push(rgbSource.buffer);
+        if (jobId !== state.jobId) throw new DOMException('Aborted', 'AbortError');
 
         const workerResult = await new Promise((resolve, reject) => {
           const cleanup = () => {
@@ -3863,7 +1851,7 @@
           rgbBuffer = await bleedAlphaAsync(srcCanvas, srcW, srcH, srcW * srcH > 400000 ? 2 : 3, jobId);
         }
 
-        const tileSize = getTargetTileSize(plan.id.startsWith('webnn') ? 'webnn' : plan.id);
+        const tileSize = 64; // small tiles keep the cancel button responsive on the main thread
         const tilePad = getAdaptivePad(tileSize);
         const tilesX = Math.ceil(srcW / tileSize);
         const tilesY = Math.ceil(srcH / tileSize);
@@ -3997,106 +1985,6 @@
       }
 
       // =========================================================================
-      // 10. CUSTOM API / SELF-HOSTED SERVER ENGINE
-      // =========================================================================
-      function canvasToBlob(canvas, type, quality) {
-        return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
-      }
-
-      function loadImageFromSrc(src) {
-        return new Promise((resolve, reject) => {
-          const img = new Image();
-          img.crossOrigin = 'anonymous';
-          img.onload = () => resolve(img);
-          img.onerror = () => reject(new Error('ไม่สามารถเปิดไฟล์ภาพที่เซิร์ฟเวอร์ส่งกลับมาได้'));
-          img.src = src;
-        });
-      }
-
-      async function runCustomApiEngine(srcCanvas, modelKey, scale, jobId, signal) {
-        const endpoint = dom.apiUrlInput.value.trim();
-        if (!endpoint) throw new Error('กรุณากรอก Endpoint URL ของเซิร์ฟเวอร์ก่อนนะครับ');
-        let parsedUrl;
-        try { parsedUrl = new URL(endpoint); } catch (_) {
-          throw new Error('รูปแบบ URL ไม่ถูกต้อง (ต้องขึ้นต้นด้วย https:// หรือ http://)');
-        }
-        if (location.protocol === 'https:' && parsedUrl.protocol === 'http:' &&
-            parsedUrl.hostname !== 'localhost' && parsedUrl.hostname !== '127.0.0.1') {
-          throw new Error('เว็บเปิดผ่าน HTTPS จึงไม่สามารถส่งไปที่ http:// โดยตรงได้ กรุณาใช้ Cloudflare Tunnel / ngrok (HTTPS)');
-        }
-        saveApiSettings();
-
-        const mode = dom.apiModeSelect.value;
-        const token = dom.apiTokenInput.value.trim();
-        const headers = {};
-        if (token) headers['Authorization'] = `Bearer ${token}`;
-
-        setProgress(25, 'กำลังส่งภาพไปยังเซิร์ฟเวอร์ส่วนตัว...', parsedUrl.host);
-        const controller = new AbortController();
-        const onExtAbort = () => controller.abort();
-        if (signal) {
-          if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
-          signal.addEventListener('abort', onExtAbort, { once: true });
-        }
-        const timeout = setTimeout(() => controller.abort(new Error('API_TIMEOUT')), API_TIMEOUT_MS);
-
-        try {
-          let fetchOpts = { method: 'POST', headers, signal: controller.signal };
-          if (mode === 'multipart') {
-            const blob = await canvasToBlob(srcCanvas, 'image/png', 1);
-            const fd = new FormData();
-            fd.append('image', blob, `${state.fileName}.png`);
-            fd.append('model', modelKey);
-            fd.append('scale', String(scale));
-            fetchOpts.body = fd;
-          } else {
-            headers['Content-Type'] = 'application/json';
-            fetchOpts.body = JSON.stringify({
-              image: srcCanvas.toDataURL('image/png'),
-              model: modelKey,
-              scale
-            });
-          }
-
-          setProgress(52, 'กำลังรอเซิร์ฟเวอร์ขยายภาพ...', 'ใช้เน็ตและพลังประมวลผลของคุณเอง');
-          const res = await fetch(endpoint, fetchOpts);
-          if (!res.ok) throw new Error(`เซิร์ฟเวอร์ตอบกลับ HTTP ${res.status}`);
-
-          if (jobId !== state.jobId) return null;
-          setProgress(82, 'กำลังรับภาพ UHD กลับมา...', parsedUrl.host);
-          const ct = (res.headers.get('content-type') || '').toLowerCase();
-          let imgEl;
-          if (ct.startsWith('image/')) {
-            const outBlob = await res.blob();
-            const objUrl = URL.createObjectURL(outBlob);
-            try { imgEl = await loadImageFromSrc(objUrl); } finally { URL.revokeObjectURL(objUrl); }
-          } else {
-            const json = await res.json();
-            const rawImg = json.image || json.output || json.url || json.data;
-            if (!rawImg || typeof rawImg !== 'string') throw new Error('JSON ที่ส่งกลับไม่มีฟิลด์ "image"');
-            imgEl = await loadImageFromSrc(rawImg);
-          }
-
-          const outCanvas = document.createElement('canvas');
-          outCanvas.width = imgEl.naturalWidth || srcCanvas.width * scale;
-          outCanvas.height = imgEl.naturalHeight || srcCanvas.height * scale;
-          outCanvas.getContext('2d').drawImage(imgEl, 0, 0);
-          return outCanvas;
-        } catch (err) {
-          if (controller.signal.reason && controller.signal.reason.message === 'API_TIMEOUT') {
-            throw new Error('เซิร์ฟเวอร์ใช้เวลานานเกิน 2 นาที (หมดเวลา)');
-          }
-          if (err && err.name === 'TypeError') {
-            throw new Error('เชื่อมต่อ API ไม่ได้ (ตรวจสอบว่าเซิร์ฟเวอร์เปิดอยู่ และเปิด CORS Header แล้ว)');
-          }
-          throw err;
-        } finally {
-          clearTimeout(timeout);
-          if (signal) signal.removeEventListener('abort', onExtAbort);
-        }
-      }
-
-      // =========================================================================
       // 11. IMAGE LOADING & PROCEDURAL SAMPLE IMAGE
       // =========================================================================
       function detectAlpha(canvas) {
@@ -4154,7 +2042,6 @@
         state.outputCanvas = null;
         state.isDone = false;
         state.lastCompletedKey = null;
-        state.zoom = 1;
 
         computeTargetWorkDimensions();
         drawCanvasCover(dom.beforeCanvas, state.baseCanvas, state.workWidth, state.workHeight);
@@ -4171,14 +2058,28 @@
         dom.emptyState.classList.add('hidden');
         dom.viewerWrapper.classList.remove('hidden');
 
-        refreshTargetBadge();
-        dom.statResSub.textContent = state.hasAlpha
-          ? 'ตรวจพบพื้นหลังโปร่งใส (PNG/WebP)'
-          : `ต้นฉบับจริง ${state.originalWidth} × ${state.originalHeight} px`;
         dom.statTime.textContent = 'พร้อมปรับภาพ';
         updateStageSizing();
         syncActionButtons();
         hideNotice();
+      }
+
+      let uploadReader = null;
+      let uploadHideTimer = null;
+
+      function showUploadProgress(loaded, total, label) {
+        const mb = (n) => (n / 1048576).toFixed(2);
+        const pct = total ? Math.floor((loaded / total) * 100) : 0;
+        const box = document.getElementById('uploadBox');
+        box.classList.remove('hidden');
+        document.getElementById('uploadText').textContent = `${label} ${mb(loaded)} / ${mb(total)} MB`;
+        document.getElementById('uploadPercent').textContent = `${pct}%`;
+        document.getElementById('uploadBar').style.width = `${pct}%`;
+      }
+
+      function hideUploadProgress(delayMs = 0) {
+        clearTimeout(uploadHideTimer);
+        uploadHideTimer = setTimeout(() => document.getElementById('uploadBox').classList.add('hidden'), delayMs);
       }
 
       function handleFileUpload(file) {
@@ -4187,14 +2088,37 @@
           showNotice('กรุณาเลือกไฟล์รูปภาพ เช่น JPG, PNG หรือ WebP เท่านั้นครับ', 'warning');
           return;
         }
-        const objUrl = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => { URL.revokeObjectURL(objUrl); loadImageElement(img, file.name); };
-        img.onerror = () => {
-          URL.revokeObjectURL(objUrl);
+        if (uploadReader) uploadReader.abort();
+        clearTimeout(uploadHideTimer);
+        hideNotice();
+
+        const reader = new FileReader();
+        uploadReader = reader;
+        const fail = () => {
+          if (uploadReader !== reader) return;
+          hideUploadProgress();
           showNotice('ไม่สามารถอ่านไฟล์รูปภาพนี้ได้ ลองเลือกรูปอื่นนะครับ', 'error');
         };
-        img.src = objUrl;
+        showUploadProgress(0, file.size, 'กำลังอัปโหลดรูป');
+        reader.onprogress = (e) => {
+          if (uploadReader === reader) showUploadProgress(e.loaded, file.size, 'กำลังอัปโหลดรูป');
+        };
+        reader.onerror = fail;
+        reader.onload = () => {
+          if (uploadReader !== reader) return;
+          const objUrl = URL.createObjectURL(new Blob([reader.result], { type: file.type }));
+          const img = new Image();
+          img.onload = () => {
+            URL.revokeObjectURL(objUrl);
+            if (uploadReader !== reader) return;
+            loadImageElement(img, file.name);
+            showUploadProgress(file.size, file.size, 'อัปโหลดเสร็จแล้ว');
+            hideUploadProgress(2000);
+          };
+          img.onerror = () => { URL.revokeObjectURL(objUrl); fail(); };
+          img.src = objUrl;
+        };
+        reader.readAsArrayBuffer(file);
       }
 
       function createSamplePortrait() {
@@ -4246,14 +2170,8 @@
         let fitW = containerW;
         let fitH = fitW * ratio;
         if (fitH > maxDisplayH) { fitH = maxDisplayH; fitW = fitH / ratio; }
-        const zoomedW = Math.round(fitW * state.zoom);
-        const zoomedH = Math.round(fitH * state.zoom);
-        dom.compareStage.style.width = `${zoomedW}px`;
-        dom.compareStage.style.height = `${zoomedH}px`;
-        dom.stageScroll.classList.toggle('items-start', state.zoom > 1);
-        dom.stageScroll.classList.toggle('justify-start', state.zoom > 1);
-        dom.stageScroll.classList.toggle('items-center', state.zoom === 1);
-        dom.stageScroll.classList.toggle('justify-center', state.zoom === 1);
+        dom.compareStage.style.width = `${Math.round(fitW)}px`;
+        dom.compareStage.style.height = `${Math.round(fitH)}px`;
       }
 
       let sliderRaf = null;
@@ -4284,7 +2202,7 @@
           dom.beforeCanvas.style.opacity = '1';
           dom.splitDivider.classList.remove('hidden');
           dom.compareHitArea.style.cursor = 'ew-resize';
-          dom.compareHint.textContent = 'ลากเส้นตรงกลางซ้าย–ขวาเพื่อเปรียบเทียบ • ลองเปลี่ยนโหมดเอนจินด้านล่างแล้วกดปรับใหม่ได้ทันที';
+          dom.compareHint.textContent = 'ลากเส้นตรงกลางซ้าย–ขวาเพื่อเปรียบเทียบ';
           applySlider(state.splitPercent);
         } else {
           dom.splitDivider.classList.add('hidden');
@@ -4351,20 +2269,6 @@
             applyCompareModeUI();
           });
         });
-
-        dom.zoomControls.querySelectorAll('.zoom-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.zoom = Number(btn.dataset.zoom) || 1;
-            dom.zoomControls.querySelectorAll('.zoom-btn').forEach((b) => {
-              const active = Number(b.dataset.zoom) === state.zoom;
-              b.className = active
-                ? 'zoom-btn px-2 py-1 rounded-full bg-white/15 text-white font-semibold transition'
-                : 'zoom-btn px-2 py-1 rounded-full text-slate-400 hover:text-white font-medium transition';
-            });
-            updateStageSizing();
-            if (state.compareMode === 'split') applySlider(state.splitPercent);
-          });
-        });
       }
 
       // =========================================================================
@@ -4398,8 +2302,6 @@
         dom.compareHint.classList.remove('hidden');
 
         dom.afterTag.textContent = `${engineUsedLabel} • ${state.outputScale}×`;
-        refreshTargetBadge();
-        dom.statResSub.textContent = subNote;
         dom.statTime.textContent = `${elapsedSec.toFixed(2)} วินาที`;
 
         dom.processingOverlay.classList.add('hidden');
@@ -4412,7 +2314,6 @@
         updateStageSizing();
         applyCompareModeUI();
         applySlider(50);
-        updateEngineCardSelection();
         syncActionButtons();
         // Defer blob estimation slightly so final frame paints immediately with zero hitch
         setTimeout(() => { if (state.isDone && state.outputCanvas === outCanvas) updateExportSizeEstimate(); }, 90);
@@ -4432,20 +2333,17 @@
         state.isProcessing = false;
         setProcessingVisualFlag(false);
         dom.processingOverlay.classList.add('hidden');
-        updateEngineCardSelection();
         syncActionButtons();
       }
 
-      async function startEnhance(overrideEngineId = null) {
+      async function startEnhance() {
         if (!state.hasImage || state.isProcessing) return;
-        if (overrideEngineId) selectEngine(overrideEngineId);
 
         const jobId = ++state.jobId;
         const engineId = state.selectedEngine;
         const engMeta = ENGINE_MAP.get(engineId) || ENGINE_CATALOG[0];
         const modelKey = state.selectedModel;
         const scale = state.outputScale;
-        const strength01 = state.sharpness / 100;
         const configKey = getCurrentConfigKey();
 
         state.isProcessing = true;
@@ -4458,49 +2356,21 @@
         const srcCanvas = ensureWorkingSourceCanvas();
         if (!srcCanvas) { cancelActiveJob(); return; }
         drawCanvasCover(dom.beforeCanvas, srcCanvas, srcCanvas.width, srcCanvas.height);
-        refreshTargetBadge();
 
-        updateEngineCardSelection();
         syncActionButtons();
         dom.processingOverlay.classList.remove('hidden');
-        setProgress(4, `กำลังเริ่มต้น ${engMeta.name}...`, engMeta.cat === 'local' ? '0 MB • ไม่กินเน็ต' : 'กำลังเตรียมระบบ');
+        setProgress(4, `กำลังเริ่มต้น ${engMeta.name}...`, 'กำลังเตรียมระบบ');
 
         const startMs = performance.now();
         startElapsedClock(startMs);
-
-        if (engMeta.cat === 'ai') {
-          state.zeroDataSwitchTimer = setTimeout(() => {
-            if (state.isProcessing && jobId === state.jobId) dom.switchZeroDataNowBtn.classList.remove('hidden');
-          }, 7000);
-          if (engineId !== 'wasm-cpu' && engineId !== 'wasm-mt') {
-            state.wasmSwitchTimer = setTimeout(() => {
-              if (state.isProcessing && jobId === state.jobId) dom.switchWasmNowBtn.classList.remove('hidden');
-            }, 9000);
-          }
-        }
 
         try {
           let resultCanvas = null;
           let usedLabel = engMeta.name;
           let subNote = '';
 
-          if (engineId.startsWith('webgl-') && engineId !== 'webgl-ai') {
-            resultCanvas = await runWebGLShaderEngine(engineId, srcCanvas, scale, strength01, jobId);
-            subNote = `Cached WebGL • 0 MB • คม ${state.sharpness}%`;
-          } else if (engineId === 'canvas-hq') {
-            resultCanvas = await runLanczos3Engine(srcCanvas, scale, strength01, jobId);
-            subNote = `Lanczos-3 Worker • 0 MB • คม ${state.sharpness}%`;
-          } else if (engineId === 'pixel-epx') {
-            resultCanvas = await runPixelEpxEngine(srcCanvas, scale, strength01, jobId);
-            subNote = 'EPX Worker • 0 MB • ลายพิกเซล';
-          } else if (engineId === 'pixel-nearest') {
-            resultCanvas = await runNearestEngine(srcCanvas, scale);
-            subNote = 'Nearest Crisp • 0 MB • ไม่เบลอ';
-          } else if (engineId === 'custom-api') {
-            resultCanvas = await runCustomApiEngine(srcCanvas, modelKey, scale, jobId, state.activeAbort.signal);
-            subNote = 'Custom API ส่วนตัว';
-          } else {
-            const plans = buildAiPlans(engineId, modelKey);
+          {
+            const plans = buildAiPlans();
             let lastErr = null;
 
             for (let i = 0; i < plans.length; i++) {
@@ -4524,6 +2394,7 @@
                 }
 
                 const { session } = await createMainThreadOrtSession(plan, modelKey, jobId, state.activeAbort.signal);
+                if (jobId !== state.jobId) return;
                 const rawOut = await runTiledAiMain(session, plan, srcCanvas, scale, jobId);
                 if (!rawOut) return;
                 resultCanvas = buildScaledCanvas(rawOut, scale);
@@ -4552,17 +2423,11 @@
           await nextFrame();
           finishJobSuccess(resultCanvas, usedLabel, subNote, elapsedSec, configKey);
 
-          const isZero = engMeta.cat === 'local';
-          showNotice(
-            isZero
-              ? `ขยายภาพด้วย ${usedLabel} (${resultCanvas.width}×${resultCanvas.height} px) เสร็จใน ${elapsedSec.toFixed(2)} วินาที โดยไม่กินเน็ต!`
-              : `ขยายภาพด้วย ${usedLabel} (${resultCanvas.width}×${resultCanvas.height} px) เสร็จใน ${elapsedSec.toFixed(2)} วินาที`,
-            'success'
-          );
+          showNotice(`ขยายภาพเสร็จใน ${elapsedSec.toFixed(2)} วินาที (${resultCanvas.width}×${resultCanvas.height} px)`, 'success');
         } catch (err) {
           if (jobId !== state.jobId) return;
           if (err && err.name === 'AbortError') {
-            showNotice('ยกเลิกการประมวลผลแล้ว (คุณสามารถสลับไปใช้โหมด 0 MB ที่ไม่ต้องโหลดไฟล์ได้ทันทีครับ)', 'info');
+            showNotice('ยกเลิกการประมวลผลแล้ว', 'info');
             return;
           }
           console.error('[Gemini UHD] Enhance error:', err);
@@ -4572,10 +2437,9 @@
           state.isProcessing = false;
           state.activeAbort = null;
           state.activeWorkerCancel = null;
-          updateEngineCardSelection();
           syncActionButtons();
           showNotice(
-            `${err && err.message ? err.message : 'เกิดข้อผิดพลาดระหว่างประมวลผล'} — แนะนำกดเลือกแท็บ "⚡ ไม่กินเน็ต (0 MB)" แล้วลองใหม่ครับ`,
+            `${err && err.message ? err.message : 'เกิดข้อผิดพลาดระหว่างประมวลผล'} — ลองกดใหม่อีกครั้งครับ`,
             'error'
           );
         }
@@ -4661,20 +2525,6 @@
         }
       }
 
-      async function shareResult() {
-        if (!state.outputCanvas || !navigator.share) return;
-        const mime = dom.formatSelect.value;
-        const blob = await generateExportBlob(mime);
-        if (!blob) return;
-        const ext = getExportExtension(mime);
-        const file = new File([blob], `${state.fileName}-uhd-${state.outputScale}x.${ext}`, { type: mime });
-        try {
-          if (navigator.canShare && !navigator.canShare({ files: [file] })) { downloadResult(); return; }
-          await navigator.share({ title: 'Gemini UHD Image', files: [file] });
-        } catch (err) {
-          if (err && err.name !== 'AbortError') downloadResult();
-        }
-      }
 
       // =========================================================================
       // 15. EVENT LISTENERS & INITIALIZATION
@@ -4710,91 +2560,21 @@
           });
         });
 
-        document.querySelectorAll('.ecat-tab').forEach((tab) => {
-          tab.addEventListener('click', () => {
-            if (state.isProcessing) return;
-            const cat = tab.dataset.ecat;
-            if (cat === state.selectedCategory) return;
-            state.selectedCategory = cat;
-            const currentEng = ENGINE_MAP.get(state.selectedEngine);
-            if (!currentEng || currentEng.cat !== cat) {
-              const firstInCat = ENGINE_CATALOG.find((e) => e.cat === cat);
-              if (firstInCat) state.selectedEngine = firstInCat.id;
-            }
-            renderEnginePicker();
-            if (state.hasImage) {
-              computeTargetWorkDimensions();
-              refreshTargetBadge();
-            }
-            syncActionButtons();
-          });
-        });
-
-        [dom.modelGeneralBtn, dom.modelAnimeBtn].forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (state.isProcessing) return;
-            state.selectedModel = btn.dataset.model;
-            syncActionButtons();
-          });
-        });
-
         [dom.scale2xBtn, dom.scale4xBtn].forEach((btn) => {
           btn.addEventListener('click', () => {
             if (state.isProcessing) return;
             state.outputScale = Number(btn.dataset.scale);
             if (state.hasImage) {
               computeTargetWorkDimensions();
-              refreshTargetBadge();
             }
             syncActionButtons();
           });
         });
 
-        dom.toggleTuneBtn.addEventListener('click', () => {
-          const isOpen = !dom.tunePanel.classList.contains('hidden');
-          dom.tunePanel.classList.toggle('hidden', isOpen);
-          dom.toggleTuneBtn.setAttribute('aria-expanded', String(!isOpen));
-          dom.tuneChevron.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
-        });
-
-        dom.sharpnessRange.addEventListener('input', () => {
-          state.sharpness = Number(dom.sharpnessRange.value);
-          dom.sharpnessVal.textContent = `${state.sharpness}%`;
-          syncActionButtons();
-        });
-
-        dom.tileSizeSelect.addEventListener('change', () => {
-          state.tileSizeSetting = Number(dom.tileSizeSelect.value) || 0;
-          syncActionButtons();
-        });
-
-        dom.maxSideSelect.addEventListener('change', () => {
-          state.maxSideSetting = Number(dom.maxSideSelect.value) || 0;
-          if (state.hasImage) {
-            computeTargetWorkDimensions();
-            refreshTargetBadge();
-          }
-          syncActionButtons();
-        });
-
-        dom.apiUrlInput.addEventListener('input', () => syncActionButtons());
-        dom.apiUrlInput.addEventListener('change', saveApiSettings);
-        dom.apiModeSelect.addEventListener('change', saveApiSettings);
-
         dom.enhanceBtn.addEventListener('click', () => startEnhance());
-        dom.cancelJobBtn.addEventListener('click', cancelActiveJob);
-        dom.switchZeroDataNowBtn.addEventListener('click', () => {
-          cancelActiveJob();
-          startEnhance(state.webglSupported ? 'webgl-anime4k' : 'canvas-hq');
-        });
-        dom.switchWasmNowBtn.addEventListener('click', () => {
-          cancelActiveJob();
-          startEnhance('wasm-cpu');
-        });
-
+        dom.cancelJobBtn.addEventListener('click', () => { cancelActiveJob(); showNotice('ยกเลิกการประมวลผลแล้ว', 'info'); });
         dom.formatSelect.addEventListener('change', updateExportSizeEstimate);
         dom.downloadBtn.addEventListener('click', downloadResult);
-        dom.shareBtn.addEventListener('click', shareResult);
         dom.clearCacheBtn.addEventListener('click', clearAllCaches);
         dom.closeSaveModalBtn.addEventListener('click', () => dom.saveModal.classList.add('hidden'));
         dom.saveModal.addEventListener('click', (e) => {
@@ -4806,7 +2586,6 @@
         });
 
         window.addEventListener('pagehide', () => {
-          if (state.cpuWorker) { disposeWorker(state.cpuWorker); state.cpuWorker = null; }
           if (state.wasmWorker) { disposeWorker(state.wasmWorker); state.wasmWorker = null; }
         });
 
@@ -4814,9 +2593,6 @@
       }
 
       async function init() {
-        loadSavedApiSettings();
-        if (navigator.share) dom.shareBtn.classList.remove('hidden');
-        renderEnginePicker();
         bindEvents();
         syncActionButtons();
         state.hardwareReady = detectHardwareAndNetwork();
